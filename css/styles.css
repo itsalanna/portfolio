@@ -1,6 +1,6 @@
 /* ==========================================================================
    Alanna Garrigan — Portfolio
-   Early-web, frames-style layout. Black on white. IBM Plex Mono only.
+   Early-web, frames-style layout. Black on white. Martian Mono only.
    ========================================================================== */
 
 :root {
@@ -9,7 +9,7 @@
   --paper: #fff;
   --side: 320px;         /* width of the left column */
   --pad: 24px;
-  --font: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 
 * { box-sizing: border-box; min-width: 0; }

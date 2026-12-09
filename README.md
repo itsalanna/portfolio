@@ -18,7 +18,7 @@ About, Say hello, Resume and References are marked `data-page`, so they don't ap
 their links under CONTACT are written directly in the left column of `index.html`.
 Links go to `#about`, `#hello`, `#resume`, `#deals`, `#contact`, `#references`, so every page has a link you can share.
 
-The font is IBM Plex Mono from Google Fonts. To change it, edit the Google Fonts `<link>` in
+The font is Martian Mono from Google Fonts. To change it, edit the Google Fonts `<link>` in
 `index.html` and `--font` at the top of `css/styles.css`.
 
 ## Add a project
