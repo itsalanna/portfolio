@@ -61,4 +61,22 @@
   }
   const year = document.querySelector("[data-year]");
   if (year) year.textContent = new Date().getFullYear();
+
+  /* --- Lottie animations: load when near the screen, loop while visible --- */
+  const lotties = document.querySelectorAll("[data-lottie]");
+  if (lotties.length && window.lottie && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (isIntersecting && !target.anim) {
+          target.anim = lottie.loadAnimation({
+            container: target, renderer: "svg", loop: true, autoplay: true,
+            path: target.dataset.lottie,
+          });
+        } else if (target.anim) {
+          isIntersecting ? target.anim.play() : target.anim.pause();
+        }
+      });
+    }, { rootMargin: "200px" });
+    lotties.forEach((el) => io.observe(el));
+  }
 }

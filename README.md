@@ -44,6 +44,20 @@ laptop and phone mockups). Give a flat document or screenshot a thin frame with
 `<figure class="doc">`. Use `class="phone"` or `class="narrow"` to keep tall images small,
 `<div class="pair">` for a desktop + mobile pair, `duo` for two equal columns, `trio` for three.
 
+## Animations (Lottie)
+
+Lottie animations play on a loop while they're on screen. Download the `.json` file into the project's
+`assets/` folder, then use it in place of an `<img>`. Set `aspect-ratio` to the animation's width / height
+(the `"w"` and `"h"` values at the start of the file):
+
+```html
+<figure class="phone">
+  <div class="lottie" data-lottie="assets/weedmaps-420/pre-event.json" style="aspect-ratio: 685 / 1356"
+       role="img" aria-label="What the animation shows"></div>
+  <figcaption>Pre-event landing page</figcaption>
+</figure>
+```
+
 ## Flow charts
 
 Flow charts are plain HTML, not images, so you edit them like text. Each one is a

@@ -152,6 +152,9 @@ img { display: block; max-width: 100%; height: auto; }
 .pair { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
 .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 0; }
 .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.duo.phones { max-width: 600px; }
+.lottie { width: 100%; }
+.lottie svg { display: block; }
 @media (max-width: 600px) {
   .pair { grid-template-columns: minmax(0, 1fr); }
   .pair figure:last-child { max-width: 60%; }
