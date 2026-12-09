@@ -145,7 +145,7 @@ img { display: block; max-width: 100%; height: auto; }
 .main article > figure { margin: 20px 0; }
 .main figcaption { margin-top: 6px; font-size: 13px; text-align: center; }
 .main .caption { text-align: center; }
-.main figure.chart:has(.narrowflows) { max-width: 480px; }
+.main figure.chart:has(.narrowflows) { max-width: 530px; }
 .pair,
 .trio,
 .duo { display: grid; gap: 16px; align-items: end; margin: 20px 0; }
@@ -167,7 +167,18 @@ img { display: block; max-width: 100%; height: auto; }
 }
 
 /* Flow charts: boxes and arrows built in HTML (see README) */
-.chart { margin: 24px 0 !important; }
+.chart {
+  margin: 24px 0 !important;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--ink);
+  padding: 20px 24px 28px;
+}
+.main .chart figcaption {
+  order: -1;
+  margin: 0 0 24px;
+  text-align: left;
+  font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase;
+}
 .flows { display: grid; gap: 32px 24px; align-items: start; }
 .flows.main-side { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
 .flows.halves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -207,6 +218,7 @@ img { display: block; max-width: 100%; height: auto; }
 .fc::after { content: ""; position: absolute; left: 50%; top: -11px; width: 7px; height: 7px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); transform: translateX(-50%) rotate(45deg); }
 
 @media (max-width: 600px) {
+  .chart { padding: 16px 12px 20px; }
   .flow { --g: 6px; }
   .flows.main-side,
   .flows.halves { grid-template-columns: minmax(0, 1fr); }
