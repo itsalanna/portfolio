@@ -143,7 +143,9 @@ img { display: block; max-width: 100%; height: auto; }
 .main figure.mid { max-width: 440px; margin: 20px 0; }
 .main figure.phone { max-width: 300px; margin: 20px 0; }
 .main article > figure { margin: 20px 0; }
-.main figcaption { margin-top: 6px; font-size: 13px; }
+.main figcaption { margin-top: 6px; font-size: 13px; text-align: center; }
+.main .caption { text-align: center; }
+.main figure.chart:has(.narrowflows) { max-width: 480px; }
 .pair,
 .trio,
 .duo { display: grid; gap: 16px; align-items: end; margin: 20px 0; }
@@ -217,9 +219,8 @@ img { display: block; max-width: 100%; height: auto; }
 .job h3 { margin: 0; }
 .roles { margin: 2px 0 6px; }
 .job ul ul { margin: 2px 0 0; }
-.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px 24px; max-width: 760px; }
-.skills h3 { margin: 12px 0 4px; }
-.skills ul { margin: 0; }
+.skills > li { margin-top: 6px; }
+.skills ul { margin: 2px 0 0; }
 
 /* References */
 .main .refs { list-style: none; margin: 0; padding: 0; max-width: none; }
