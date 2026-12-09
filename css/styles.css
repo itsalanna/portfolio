@@ -1,0 +1,247 @@
+/* ==========================================================================
+   Alanna Garrigan — Portfolio
+   Early-web, frames-style layout. Black on white. IBM Plex Mono only.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --ink: #000;
+  --paper: #fff;
+  --side: 320px;         /* width of the left column */
+  --pad: 24px;
+  --font: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+
+html, body { margin: 0; background: var(--paper); color: var(--ink); }
+
+body {
+  font: 14px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
+
+img { display: block; max-width: 100%; height: auto; }
+
+::selection { background: var(--ink); color: var(--paper); }
+
+/* --- Frames layout -------------------------------------------------------- */
+.layout {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad);
+  border-right: 1px solid var(--ink);
+}
+
+.main {
+  padding: var(--pad) clamp(24px, 5vw, 64px) 80px;
+}
+
+/* --- Left column ---------------------------------------------------------- */
+.logo { display: flex; align-items: center; gap: 12px; align-self: flex-start; text-decoration: none; }
+.logo:hover { background: none; }
+.logo-mark { width: 44px; height: 44px; }
+.logo-word { height: 44px; width: auto; }
+
+/* Left navigation: ABOUT / PROJECTS / CONTACT */
+.nav { margin-top: 40px; }
+
+.nav-top,
+.nav-head {
+  display: table;
+  margin: 0 0 24px;
+  padding: 2px 4px;
+  margin-left: -4px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.nav-head { margin-bottom: 6px; }
+
+.list { list-style: none; margin: 0 0 24px; padding: 0 0 0 1ch; }
+.list li { padding: 1px 0; }
+.list a { display: inline-block; padding: 2px 4px; margin-left: -4px; }
+
+.nav a[aria-current="page"] { background: var(--ink); color: var(--paper); text-decoration: none; }
+
+/* Small fact tables (About, Contact) */
+.facts { width: 100%; max-width: 560px; border-collapse: collapse; margin: 24px 0 0; }
+.facts th,
+.facts td { padding: 6px 16px 6px 0; text-align: left; vertical-align: top; }
+.facts tr { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.facts th { width: 9em; font-weight: 400; }
+.facts td { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.foot { margin-top: auto; padding-top: 32px; font-size: 13px; }
+
+/* --- Right column --------------------------------------------------------- */
+.main article { max-width: 760px; }
+
+.main h1 {
+  margin: 0 0 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.lede { margin: 0 0 24px; font-size: 16px; max-width: 60ch; }
+
+.main h2 {
+  margin: 40px 0 8px;
+  padding-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--ink);
+}
+
+.main p,
+.main ul { max-width: 68ch; }
+.main ul { padding-left: 1.2em; }
+
+.meta { border-collapse: collapse; margin: 0 0 24px; }
+.meta th,
+.meta td { padding: 4px 24px 4px 0; text-align: left; }
+.meta tr { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.meta th { font-weight: 400; }
+
+/* Image placeholder. Replace with an <img> when ready. */
+.ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  margin: 16px 0 0;
+  border: 1px solid var(--ink);
+}
+.main article > img { margin-top: 16px; border: 1px solid var(--ink); width: 100%; }
+
+.caption { margin: 6px 0 0; font-size: 13px; }
+
+/* Case study images */
+.main h3 { margin: 28px 0 6px; font-size: 14px; font-weight: 600; }
+.main figure { margin: 0; }
+.main figure img { width: 100%; height: auto; }
+.main figure.doc img { border: 1px solid var(--ink); }   /* flat documents get a thin frame */
+.main figure.narrow { max-width: 260px; margin: 20px 0; }
+.main figure.mid { max-width: 440px; margin: 20px 0; }
+.main figure.phone { max-width: 300px; margin: 20px 0; }
+.main article > figure { margin: 20px 0; }
+.main figcaption { margin-top: 6px; font-size: 13px; }
+.pair,
+.trio,
+.duo { display: grid; gap: 16px; align-items: end; margin: 20px 0; }
+.pair { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 0; }
+.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+@media (max-width: 600px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .pair figure:last-child { max-width: 60%; }
+}
+
+.next {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 56px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ink);
+}
+
+/* Flow charts: boxes and arrows built in HTML (see README) */
+.chart { margin: 24px 0 !important; }
+.flows { display: grid; gap: 32px 24px; align-items: start; }
+.flows.main-side { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+.flows.halves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.flows.narrowflows { max-width: 480px; }
+.flow { --g: 16px; --t: 16px; }
+.fr { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: var(--g); position: relative; }
+.fr.one .fb { width: 100%; max-width: 180px; margin: 0 auto; }
+.fb {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 72px; padding: 10px 8px;
+  border: 1px solid var(--ink);
+  font-size: 12px; line-height: 1.35; letter-spacing: 0.05em;
+  text-align: center; text-transform: uppercase;
+  overflow-wrap: anywhere; hyphens: auto;
+}
+.fa { position: relative; height: 32px; }
+.fa::before { content: ""; position: absolute; left: 50%; top: 4px; bottom: 4px; border-left: 1px solid var(--ink); }
+.fa::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 7px; height: 7px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); transform: translateX(-50%) rotate(45deg); }
+.fa.plain { height: 20px; }
+.fa.plain::before { bottom: 0; }
+.fa.plain::after { display: none; }
+.fr.merge { padding-bottom: var(--t); }
+.fr.merge .fb { position: relative; }
+.fr.merge .fb::after { content: ""; position: absolute; left: 50%; top: calc(100% + 4px); height: calc(var(--t) - 4px); border-left: 1px solid var(--ink); }
+.fr.merge::after,
+.fr.split::before {
+  content: ""; position: absolute;
+  left: calc((100% - (var(--n) - 1) * var(--g)) / var(--n) / 2);
+  right: calc((100% - (var(--n) - 1) * var(--g)) / var(--n) / 2);
+  border-top: 1px solid var(--ink);
+}
+.fr.merge::after { bottom: 0; }
+.fr.split { padding-top: 28px; }
+.fr.split::before { top: 0; }
+.fc { position: relative; }
+.fc::before { content: ""; position: absolute; left: 50%; top: -28px; height: 24px; border-left: 1px solid var(--ink); }
+.fc::after { content: ""; position: absolute; left: 50%; top: -11px; width: 7px; height: 7px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); transform: translateX(-50%) rotate(45deg); }
+
+@media (max-width: 600px) {
+  .flow { --g: 6px; }
+  .flows.main-side,
+  .flows.halves { grid-template-columns: minmax(0, 1fr); }
+  .flows.narrowflows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fb { font-size: 10px; letter-spacing: 0.02em; padding: 8px 4px; min-height: 60px; }
+}
+
+/* Resume */
+.job { margin-top: 24px; }
+.job h3 { margin: 0; }
+.roles { margin: 2px 0 6px; }
+.job ul ul { margin: 2px 0 0; }
+.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px 24px; max-width: 760px; }
+.skills h3 { margin: 12px 0 4px; }
+.skills ul { margin: 0; }
+
+/* References */
+.main .refs { list-style: none; margin: 0; padding: 0; max-width: none; }
+.refs li { padding: 20px 0; border-top: 1px dashed var(--ink); }
+.refs li:first-child { border-top: 0; padding-top: 8px; }
+.refs blockquote { margin: 0; }
+.cite { margin: 10px 0 0; }
+.cite b { font-weight: 600; }
+
+/* --- Phones and narrow windows ------------------------------------------- */
+@media (max-width: 820px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .side {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--ink);
+    padding: 20px 16px;
+  }
+  .main { padding: 24px 16px 64px; }
+  .foot { display: none; }
+  .nav { margin-top: 24px; }
+  .logo-mark, .logo-word { height: 36px; width: auto; }
+  .main h1 { font-size: 24px; }
+}

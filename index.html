@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alanna Garrigan, Product Designer</title>
+  <meta name="claude:search" content="A minimal black and white product design portfolio in an early-web, frames-style layout. A fixed left column lists About, four projects, and contact pages (say hello, resume, references); clicking one swaps the page shown on the right. Monospace type, underlined links and thin rules, like a plain HTML homepage.">
+  <meta name="description" content="Alanna Garrigan is a senior product designer in Massachusetts.">
+  <link rel="icon" href="assets/logomark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="layout">
+
+  <!-- ================= LEFT COLUMN ================= -->
+  <aside class="side">
+    <a class="logo" href="#about"><img class="logo-mark" src="assets/logomark.svg" alt=""><img class="logo-word" src="assets/logo.svg" alt="Alanna"></a>
+
+    <nav class="nav" aria-label="Main">
+      <a class="nav-top" href="#about">About</a>
+
+      <p class="nav-head">Projects</p>
+      <!-- Filled in automatically from the project <article> blocks -->
+      <ul class="list" data-nav></ul>
+
+      <p class="nav-head">Contact</p>
+      <ul class="list">
+        <li><a href="#hello">Say hello</a></li>
+        <li><a href="#resume">Resume</a></li>
+        <li><a href="#references">References</a></li>
+      </ul>
+    </nav>
+
+    <footer class="foot">© <span data-year>2026</span> Alanna Garrigan</footer>
+  </aside>
+
+  <!-- ================= RIGHT COLUMN =================
+       Each <article> is one page. To add a project, copy a whole
+       PROJECT block. Order here = order in the left list.        -->
+  <main class="main" id="main">
+
+    <!-- ================= ABOUT ================= -->
+    <article id="about" data-page data-title="About">
+      <h1>About</h1>
+      <p>Hi, I'm Alanna, a Senior Product Designer on the Voice team at
+        <a href="https://videa.ai/" target="_blank" rel="noopener">Videa</a>. Previously, I worked for
+        <a href="https://weedmaps.com" target="_blank" rel="noopener">Weedmaps</a> and
+        <a href="https://goodfair.com" target="_blank" rel="noopener">Goodfair</a>.
+        I live in Massachusetts. When I'm not working, I like to run and spend time with my daughter and 2&nbsp;dogs.</p>
+      <table class="facts">
+        <tr><th>Location</th><td>MA, USA</td></tr>
+        <tr><th>Local time</th><td data-clock="America/New_York">&nbsp;</td></tr>
+        <tr><th>Company</th><td><a href="https://videa.ai/" target="_blank" rel="noopener">Videa</a></td></tr>
+      </table>
+    </article>
+
+    <!-- ================= PROJECT: Videa (coming soon) ================= -->
+    <article id="videa" data-title="Videa" data-meta="Videa, 2025">
+      <h1>Videa</h1>
+      <p class="lede">Coming soon.</p>
+      <p>My projects at <a href="https://videa.ai/" target="_blank" rel="noopener">Videa</a> have all been built in code, designed and prototyped directly in the product rather than in static mockups.</p>
+    </article>
+
+    <!-- ================= PROJECT: Weedmaps menu redesign ================= -->
+    <article id="weedmaps-menu" data-title="Weedmaps menu redesign" data-meta="Weedmaps, 2026">
+      <h1>Weedmaps menu redesign</h1>
+      <p class="lede">Simplifying dispensary menus to help users shop with confidence.</p>
+
+      <table class="meta">
+        <tr><th>Company</th><td>Weedmaps</td></tr>
+        <tr><th>Date</th><td>Feb 2026</td></tr>
+        <tr><th>Type</th><td>Product Design, B2C</td></tr>
+        <tr><th>Team</th><td>Design and Research</td></tr>
+        <tr><th>Contributions</th><td>Research, UX/UI Design, AI Prototype</td></tr>
+      </table>
+
+      <h2>Overview</h2>
+      <p>I spearheaded a redesign of the Weedmaps dispensary menu after identifying an opportunity to improve how users shop and find key store information. I conducted moderated user research independently and redesigned the experience to simplify browsing and surface important purchase details.</p>
+
+      <h2>The opportunity</h2>
+      <p>Users struggled to find both products and key purchasing information. The dispensary menu experience on Weedmaps made it difficult for users to quickly find products and understand important store details needed to complete a purchase. When browsing menus, users needed information such as:</p>
+      <ul>
+        <li>Whether the store offered pickup or delivery</li>
+        <li>Available payment methods</li>
+        <li>Whether curbside pickup was offered</li>
+        <li>Store-specific policies and details</li>
+      </ul>
+
+      <!-- Two images side by side: wide desktop screen + narrow mobile screen -->
+      <div class="pair">
+        <figure><img src="assets/weedmaps-menu/current-menu-desktop.png" alt="Current Weedmaps dispensary menu on desktop" loading="lazy"><figcaption>Current menu (desktop)</figcaption></figure>
+        <figure><img src="assets/weedmaps-menu/current-menu-mweb.png" alt="Current Weedmaps dispensary menu on mobile web" loading="lazy"><figcaption>Current menu (mWeb)</figcaption></figure>
+      </div>
+
+      <p>However, this information was often hard to find or buried within the interface, creating friction during the shopping process. As a result:</p>
+      <ul>
+        <li>Users had difficulty deciding how to order</li>
+        <li>Shoppers needed to leave the menu to find key information</li>
+        <li>Product discovery felt overwhelming in large menus</li>
+      </ul>
+
+      <div class="pair">
+        <figure><img src="assets/weedmaps-menu/current-details-desktop.png" alt="Current store details page on desktop" loading="lazy"><figcaption>Current details (desktop)</figcaption></figure>
+        <figure><img src="assets/weedmaps-menu/current-details-mweb.png" alt="Current store details page on mobile web" loading="lazy"><figcaption>Current details (mWeb)</figcaption></figure>
+      </div>
+
+      <h2>User research &amp; prototype testing</h2>
+      <div class="trio">
+        <figure class="doc"><img src="assets/weedmaps-menu/research-1.jpg" alt="UX research plan, page 1" loading="lazy"></figure>
+        <figure class="doc"><img src="assets/weedmaps-menu/research-2.jpg" alt="UX research plan, page 2" loading="lazy"></figure>
+        <figure class="doc"><img src="assets/weedmaps-menu/research-3.jpg" alt="UX research plan, page 3" loading="lazy"></figure>
+      </div>
+      <p class="caption">UX research plan: listing menu redesign</p>
+      <p>To better understand how users browse menus and decide what to purchase, I spearheaded and conducted user interviews. To evaluate potential improvements, I created a functional AI-powered prototype of a redesigned menu experience and shared it during interviews.</p>
+      <p>Because the prototype behaved similarly to a real product experience, participants were able to interact with it while completing realistic shopping tasks. This allowed me to observe how users:</p>
+      <ul>
+        <li>Browsed product categories</li>
+        <li>Evaluated product listings</li>
+        <li>Looked for store information</li>
+        <li>Decided between pickup and delivery</li>
+      </ul>
+
+      <h2>Key insights</h2>
+      <h3>Users prefer organized navigation over long pages</h3>
+      <p>Participants consistently favored a tabbed structure over a long scrolling page because it made information easier to find and reduced cognitive overload. Organizing information into clear sections helped users quickly navigate between product browsing and store details.</p>
+      <figure class="fig"><img src="assets/weedmaps-menu/tabbed-navigation.png" alt="Recording of a moderated interview session" loading="lazy"><figcaption>Moderated interview session</figcaption></figure>
+
+      <h3>Different users prioritize different store details</h3>
+      <p>Participants emphasized the importance of different operational details depending on how they planned to order. Examples included:</p>
+      <ul>
+        <li>Discreet cars for delivery</li>
+        <li>Payment methods</li>
+        <li>Pickup instructions</li>
+        <li>Store policies</li>
+        <li>Delivery timing</li>
+      </ul>
+      <p>Because these needs vary widely, users wanted store information to be easy to find without digging through the page.</p>
+
+      <h3>Users browse by category first</h3>
+      <p>When exploring dispensary menus, all participants reported starting with product categories rather than searching for specific items. Users typically navigate to the following categories before narrowing down their selection:</p>
+      <ul>
+        <li>Flower</li>
+        <li>Edibles</li>
+        <li>Vapes</li>
+        <li>Concentrates</li>
+      </ul>
+
+      <h2>Design solution</h2>
+      <h3>Tabbed navigation for store information</h3>
+      <p>A tabbed structure organizes content into clear sections such as Menu, Deals, Events, and Store Details, making it easier for users to find information without scrolling through a long page.</p>
+      <h3>Personalized experience for pickup vs delivery</h3>
+      <p>The page adapts based on whether a user is browsing for pickup or delivery, prioritizing the most relevant information for each context and removing irrelevant details (such as showing a store map in the delivery view).</p>
+      <h3>Surfacing key store information</h3>
+      <p>Important operational details like payment methods, curbside pickup, and store policies are surfaced earlier so users can quickly understand how they can complete their purchase.</p>
+
+      <h2>Impact &amp; reflection</h2>
+      <p>This redesign focused on reducing friction in the shopping experience by making both product discovery and store information easier to access. Through research and prototype testing, I learned that surfacing operational information earlier significantly improves users’ confidence when browsing menus.</p>
+      <p>Future opportunities include:</p>
+      <ul>
+        <li>Personalized product recommendations</li>
+        <li>Smarter filtering</li>
+        <li>AI-assisted product discovery</li>
+      </ul>
+    </article>
+
+    <!-- ================= PROJECT: Weedmaps events ================= -->
+    <article id="weedmaps-events" data-title="Weedmaps events" data-meta="Weedmaps, 2024">
+      <h1>Weedmaps events</h1>
+      <p class="lede">Designing an events platform for cannabis brands and dispensaries.</p>
+
+      <table class="meta">
+        <tr><th>Company</th><td>Weedmaps</td></tr>
+        <tr><th>Date</th><td>May 2024</td></tr>
+        <tr><th>Type</th><td>Product Design, B2C + B2B</td></tr>
+        <tr><th>Role</th><td>Senior Product Designer</td></tr>
+        <tr><th>Team</th><td>Research, Product Design, PM, Engineering</td></tr>
+        <tr><th>Scope</th><td>Consumer event discovery + internal event management tooling</td></tr>
+      </table>
+
+      <h2>Overview</h2>
+      <p>I designed a new events feature that lets cannabis brands and dispensaries promote events directly on Weedmaps. The project covered both the consumer-facing experience and the internal tools used to manage event content.</p>
+      <p>Goals:</p>
+      <ul>
+        <li>Help brands and retailers promote in-store experiences</li>
+        <li>Increase engagement on brand and retailer pages</li>
+        <li>Create a new discovery surface for consumers</li>
+        <li>Strengthen Weedmaps as a hub for cannabis experiences</li>
+      </ul>
+
+      <h2>The opportunity</h2>
+      <p>Cannabis brands and dispensaries frequently host in-store promotions, vendor days, and community events, but there was no central place online to discover them. The only way to find one was to visit individual brand or retailer websites, which kept discovery fragmented and visibility low.</p>
+      <p>Traditional channels didn't help much either. Cannabis businesses face restrictions when promoting on social media, making it hard to reliably advertise events or reach new audiences.</p>
+      <table class="meta">
+        <tr><th>Instagram</th><td>Scattered posts</td></tr>
+        <tr><th>Eventbrite</th><td>Few cannabis events</td></tr>
+        <tr><th>Brand websites</th><td>Siloed</td></tr>
+        <tr><th>Weedmaps</th><td>No event discovery</td></tr>
+      </table>
+      <figure class="chart">
+        <div class="flows halves narrowflows">
+          <div class="flow">
+            <div class="fr one"><div class="fb">Hear about brand</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">Follow brand on Instagram</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">See event flyer in feed</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">Click bio link or DM for details</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">Hope tickets still exist</div></div>
+          </div>
+          <div class="flow">
+            <div class="fr one"><div class="fb">Visit dispensary</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">See flyer at register</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">Look up event later</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">No centralized info</div></div>
+          </div>
+        </div>
+        <figcaption>Current discovery flows</figcaption>
+      </figure>
+      <p>This was a chance for Weedmaps to become the central destination for cannabis events: brands and retailers promote events on their own pages, and consumers find local experiences in one place. By introducing events, we aimed to:</p>
+      <ul>
+        <li>Give consumers a new way to discover cannabis events</li>
+        <li>Help brands and retailers promote in-store experiences</li>
+        <li>Provide a compliant alternative to social media promotion</li>
+        <li>Increase engagement across brand and retailer pages</li>
+      </ul>
+
+      <h2>Research &amp; discovery</h2>
+      <p>To understand both consumer and business needs, I partnered with a user researcher to write a research plan and run moderated interviews. The research explored two sides of the experience:</p>
+      <ul>
+        <li><b>B2C:</b> how consumers discover and evaluate cannabis events</li>
+        <li><b>B2B:</b> how brands and retailers currently promote events</li>
+      </ul>
+      <div class="trio">
+        <figure class="doc"><img src="assets/weedmaps-events/research-1.jpg" alt="Events research plan, page 1" loading="lazy"></figure>
+        <figure class="doc"><img src="assets/weedmaps-events/research-2.jpg" alt="Events research plan, page 2" loading="lazy"></figure>
+        <figure class="doc"><img src="assets/weedmaps-events/research-3.jpg" alt="Events research plan, page 3" loading="lazy"></figure>
+      </div>
+      <p class="caption">UX research plan: Events, B2B track</p>
+      <p>The researcher moderated the interviews while I observed and captured insights to inform the design.</p>
+
+      <h2>Key insights</h2>
+      <h3>Cannabis events are difficult to discover</h3>
+      <p>With no central platform, people rely on visiting individual brand or retailer websites. Weedmaps could be that central hub.</p>
+      <h3>Social media restrictions limit promotion</h3>
+      <p>Brands and dispensaries are restricted from promoting cannabis content on social platforms, so they're eager for other ways to reach customers. Promoting events directly on Weedmaps fills that gap.</p>
+      <h3>The meaning of "event" varies widely</h3>
+      <p>Participants described everything from vendor days and product launches to educational sessions and community gatherings. The event structure needed to be flexible enough to support all of them.</p>
+      <h3>Educational experiences are a key draw</h3>
+      <p>Consumers were especially interested in events that teach them about products or brands, like tastings, brand activations, and info sessions.</p>
+
+      <h2>B2C experience</h2>
+      <h3>Event detail page</h3>
+      <p>A dedicated page gives users the key information: description, location, date and time, and participating brands and retailers.</p>
+      <figure><img src="assets/weedmaps-events/event-detail.png" alt="Event detail page on desktop" loading="lazy"><figcaption>Event detail page (desktop)</figcaption></figure>
+
+      <h3>Events on brand &amp; retailer pages</h3>
+      <p>Events are surfaced inside existing Weedmaps pages, so people discover them while already browsing businesses or products. I designed event sections for retailer menus and brand pages.</p>
+      <div class="pair">
+        <figure><img src="assets/weedmaps-events/brand-page-desktop.png" alt="Brand page with an events section on desktop" loading="lazy"><figcaption>Brand page (desktop)</figcaption></figure>
+        <figure><img src="assets/weedmaps-events/retailer-menu-ios.png" alt="Retailer menu with an events section on iOS" loading="lazy"><figcaption>Retailer menu (iOS)</figcaption></figure>
+      </div>
+
+      <h3>Cross-platform design</h3>
+      <p>The experience was designed for desktop, mobile web, native iOS and native Android, with consistency across all four as a core requirement.</p>
+      <figure class="mid"><img src="assets/weedmaps-events/cross-platform.png" alt="Events screens across desktop, mobile web, iOS and Android" loading="lazy"><figcaption>Screens across platforms</figcaption></figure>
+
+      <h3>Design system contribution</h3>
+      <p>I created reusable event card and event card grid components and added them to the Weedmaps design system, so events display consistently on every surface.</p>
+      <div class="duo">
+        <figure class="doc"><img src="assets/weedmaps-events/event-card.png" alt="Event card component specs" loading="lazy"><figcaption>Event card</figcaption></figure>
+        <figure class="doc"><img src="assets/weedmaps-events/event-card-grid.png" alt="Event card grid component specs" loading="lazy"><figcaption>Event card grid</figcaption></figure>
+      </div>
+
+      <h2>B2B experience</h2>
+      <h3>Initial concept: self-service event creation</h3>
+      <p>The original vision was a self-service tool where brands and retailers create and manage their own events. I designed that first version, including the creation flow, required fields, and a way to pick approved imagery.</p>
+      <p>As the project progressed, a full self-service system proved too big for the launch timeline. To ship the consumer experience sooner, we moved to a phased approach.</p>
+      <h3>Revised approach: internal admin tool</h3>
+      <p>I redesigned the system so Weedmaps employees could upload events on behalf of brands and retailers. That let us launch the B2C experience while still enabling event promotion.</p>
+      <h3>Controlled event imagery</h3>
+      <p>Clients had previously misused media uploads by adding promotional text or deals inside images. To protect content quality, I designed a curated gallery that brands and retailers choose event imagery from. The images lived in Google Drive, and I managed client access to the approved visuals.</p>
+      <figure class="doc"><img src="assets/weedmaps-events/image-gallery.png" alt="Curated event image gallery in Google Drive" loading="lazy"><figcaption>Curated image gallery</figcaption></figure>
+
+      <h2>Launch constraints &amp; edge cases</h2>
+      <p>The B2C experience launched before the internal admin tool was finished. In the meantime, brands and retailers submitted event details, and the PM and I structured the data into CSV files for engineering to upload.</p>
+      <figure class="doc"><img src="assets/weedmaps-events/csv-upload.png" alt="Spreadsheet of event data prepared for CSV upload" loading="lazy"><figcaption>Event data for CSV upload</figcaption></figure>
+      <h3>Edge cases</h3>
+      <ul>
+        <li><b>Expired events:</b> events go stale once they're over. Past events showed an expired banner on the detail page and were removed from the platform after 30 days.</li>
+        <li><b>Multiple hosts:</b> some events, like brand activations inside a dispensary, have both a brand and a retailer host, so events needed to appear on both pages.</li>
+        <li><b>Multi-day events:</b> launches and festivals can span several days, so events support start and end dates.</li>
+      </ul>
+      <div class="pair">
+        <figure><img src="assets/weedmaps-events/start-end-dates.png" alt="Admin tool with start and end date fields" loading="lazy"><figcaption>Start and end dates</figcaption></figure>
+        <figure><img src="assets/weedmaps-events/expired-event.png" alt="Event detail page with an expired banner" loading="lazy"><figcaption>Expired event</figcaption></figure>
+      </div>
+
+      <h2>Impact &amp; learnings</h2>
+      <p>This project gave cannabis businesses a new way to connect with consumers through real-world experiences.</p>
+      <h3>Key takeaways</h3>
+      <ul>
+        <li>Marketplace features need both the consumer experience and the operational workflow designed together</li>
+        <li>Scope constraints often call for creative ways to ship consumer features earlier</li>
+        <li>Reusable components helped scale events across many product surfaces</li>
+      </ul>
+      <h3>Success metrics</h3>
+      <ul>
+        <li>Event views and engagement</li>
+        <li>Clicks from brand and retailer pages to event details</li>
+        <li>Number of events created by businesses</li>
+        <li>Repeat event submissions from brands and retailers</li>
+      </ul>
+      <h3>What's next</h3>
+      <ul>
+        <li><b>Dedicated discovery:</b> launch put events on brand and retailer pages to validate interest first. A next step is a central place to browse or search events by location, date or category.</li>
+        <li><b>Deeper engagement:</b> RSVPs, reminders and calendar saves, plus ticketing for paid or capacity-limited events.</li>
+        <li><b>Recurring events:</b> scoped out of the first release to keep it focused, but weekly vendor days and ongoing promotions are common and worth supporting.</li>
+      </ul>
+    </article>
+
+    <!-- ================= PROJECT: Weedmaps 4/20 ================= -->
+    <article id="weedmaps-420" data-title="Weedmaps 4/20" data-meta="Weedmaps, 2022">
+      <h1>Weedmaps 4/20</h1>
+      <p class="lede">An in-app media experience for Weedmaps' biggest holiday of the year.</p>
+
+      <table class="meta">
+        <tr><th>Company</th><td>Weedmaps</td></tr>
+        <tr><th>Date</th><td>Apr 2022</td></tr>
+        <tr><th>Type</th><td>Native App Design, B2C</td></tr>
+        <tr><th>Team</th><td>Product, Marketing, Engineering, in-house Graphic Design</td></tr>
+        <tr><th>Awards</th><td>Clio Cannabis Awards, Bronze · NCIA 4/20 Awards, Finalist</td></tr>
+      </table>
+
+      <h2>Background</h2>
+      <p>Weedmaps is a cannabis tech company with an eCommerce app on iOS and Android, and April 20th ("4/20") is its biggest holiday of the year. For 4/20 in 2022, Weedmaps partnered with Killer Mike and Vice on <i>Tumbleweeds</i>: full episodes aired on Vice, with exclusive footage only in the Weedmaps app.</p>
+      <p>I designed two experiences: one leading up to the event, and one for during it.</p>
+
+      <h2>Goals</h2>
+      <ul>
+        <li>Increase app downloads</li>
+        <li>Increase session length</li>
+        <li>Encourage donations to AMVETS, a national veterans organization</li>
+        <li>Motivate users to shop</li>
+        <li>Sell ad space</li>
+      </ul>
+
+      <h2>Pre-event</h2>
+      <h3>User flows</h3>
+      <p>Before the event, a limited in-app experience encouraged users to come back for the show, and a marketing landing page used a QR code to drive app downloads.</p>
+      <figure class="chart">
+        <div class="flows main-side">
+          <div class="flow">
+            <div class="fr merge" style="--n:3"><div class="fb">Marketing email</div><div class="fb">Push notification</div><div class="fb">Social media post</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">Open app</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">View landing page</div></div>
+            <div class="fa plain"></div>
+            <div class="fr split" style="--n:4"><div class="fc"><div class="fb">Click play button on video</div><div class="fa"></div><div class="fb">Redirect to video page</div></div><div class="fc"><div class="fb">Shop products</div></div><div class="fc"><div class="fb">Add event date to calendar</div></div><div class="fc"><div class="fb">Click donate button</div><div class="fa"></div><div class="fb">Redirect to AMVETS website</div></div></div>
+          </div>
+          <div class="flow">
+            <div class="fr one"><div class="fb">Web landing page</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">Download app</div></div>
+          </div>
+        </div>
+        <figcaption>Marketing entry to landing page</figcaption>
+      </figure>
+      <figure class="chart">
+        <div class="flows ">
+          <div class="flow">
+            <div class="fr merge" style="--n:3"><div class="fb">In-app notification</div><div class="fb">In-app ad space</div><div class="fb">Braze modal</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">View landing page</div></div>
+            <div class="fa plain"></div>
+            <div class="fr split" style="--n:4"><div class="fc"><div class="fb">Click play button on video</div><div class="fa"></div><div class="fb">Redirect to video page</div></div><div class="fc"><div class="fb">Shop products</div></div><div class="fc"><div class="fb">Add event date to calendar</div></div><div class="fc"><div class="fb">Click donate button</div><div class="fa"></div><div class="fb">Redirect to AMVETS website</div></div></div>
+          </div>
+        </div>
+        <figcaption>In-app entry to landing page</figcaption>
+      </figure>
+      <h3>Designs</h3>
+      <p>A modal brought users to the pre-event landing page, which featured a countdown and an add-to-calendar option. Users could also watch the trailer, donate to AMVETS, and shop brands featured in the show.</p>
+      <figure class="phone"><img src="assets/weedmaps-420/pre-event-designs.png" alt="Pre-event landing page in the Weedmaps app with a countdown" loading="lazy"><figcaption>Pre-event landing page</figcaption></figure>
+
+      <h2>During the event</h2>
+      <h3>User flows</h3>
+      <p>During the event, users could access everything in-app, or download the app from the marketing landing page.</p>
+      <figure class="chart">
+        <div class="flows main-side">
+          <div class="flow">
+            <div class="fr merge" style="--n:3"><div class="fb">Marketing email</div><div class="fb">Push notification</div><div class="fb">Social media post</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">Open app</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">View landing page</div></div>
+            <div class="fa plain"></div>
+            <div class="fr split" style="--n:3"><div class="fc"><div class="fb">Click play button on video</div><div class="fa"></div><div class="fb">Redirect to video page</div></div><div class="fc"><div class="fb">Shop products</div></div><div class="fc"><div class="fb">Click donate button</div><div class="fa"></div><div class="fb">Redirect to AMVETS website</div></div></div>
+          </div>
+          <div class="flow">
+            <div class="fr one"><div class="fb">Web landing page</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">Download app</div></div>
+          </div>
+        </div>
+        <figcaption>Marketing entry to landing page</figcaption>
+      </figure>
+      <figure class="chart">
+        <div class="flows ">
+          <div class="flow">
+            <div class="fr merge" style="--n:3"><div class="fb">In-app notification</div><div class="fb">In-app ad space</div><div class="fb">Braze modal</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">View landing page</div></div>
+            <div class="fa plain"></div>
+            <div class="fr split" style="--n:3"><div class="fc"><div class="fb">Click play button on video</div><div class="fa"></div><div class="fb">Redirect to video page</div></div><div class="fc"><div class="fb">Shop products</div></div><div class="fc"><div class="fb">Click donate button</div><div class="fa"></div><div class="fb">Redirect to AMVETS website</div></div></div>
+          </div>
+        </div>
+        <figcaption>In-app entry to landing page</figcaption>
+      </figure>
+      <figure class="chart">
+        <div class="flows halves">
+          <div class="flow">
+            <div class="fr merge" style="--n:2"><div class="fb">In-app notification</div><div class="fb">Push notification</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">View joke</div></div>
+          </div>
+          <div class="flow">
+            <div class="fr one"><div class="fb">Land on product page</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">Click donate button</div></div>
+            <div class="fa"></div>
+            <div class="fr one"><div class="fb">Redirect to AMVETS website</div></div>
+          </div>
+        </div>
+        <figcaption>Left: entry to joke. Right: donate via product page.</figcaption>
+      </figure>
+      <h3>Designs</h3>
+      <p>The event landing page linked out to watch the show, shop, and watch exclusive footage only available on Weedmaps.</p>
+      <figure class="phone"><img src="assets/weedmaps-420/event-designs.png" alt="Event landing page in the Weedmaps app with exclusive videos" loading="lazy"><figcaption>Event landing page</figcaption></figure>
+      <p>I also designed a desktop landing page to promote the in-app experience, with links to download the app, shop merchandise, and learn more.</p>
+
+      <h2>Collaborators</h2>
+      <p>I worked with a product manager, the marketing team, and a team of engineers. Weedmaps' in-house graphic design team created the <i>Tumbleweeds</i> branding, which I brought into the product designs.</p>
+
+      <h2>Awards</h2>
+      <ul>
+        <li>Bronze, Clio Cannabis Awards: Partnerships and Collaboration</li>
+        <li>Finalist, NCIA (National Cannabis Industry Association) 4/20 Awards</li>
+      </ul>
+    </article>
+
+    <!-- ================= SAY HELLO (email + LinkedIn) ================= -->
+    <article id="hello" data-page data-title="Say hello">
+      <h1>Say hello</h1>
+      <table class="facts">
+        <tr><th>Email</th><td><a href="mailto:alannanphillips@gmail.com">alannanphillips@gmail.com</a></td></tr>
+        <tr><th>LinkedIn</th><td><a href="https://www.linkedin.com/in/alannanphillips/" target="_blank" rel="noopener">linkedin.com/in/alannanphillips</a></td></tr>
+      </table>
+    </article>
+
+    <!-- ================= RESUME ================= -->
+    <article id="resume" data-page data-title="Resume">
+      <h1>Resume</h1>
+      <p class="lede">Alanna Phillips Garrigan, Senior Product Designer</p>
+
+      <h2>Experience</h2>
+      <div class="job">
+        <h3>Videa</h3>
+        <p class="roles">Senior Product Designer · Apr 2026 – Present</p>
+        <ul>
+          <li>Design voice experiences for a dental AI product, shaping how clinicians speak to, correct, and get feedback from the system during patient care</li>
+          <li>Designed complex flows such as voice perio (periodontal charting), helping clinicians capture detailed exam data hands-free</li>
+          <li>Map conversational flows and edge cases, including misheard terms, interruptions, and background noise, with clear paths to recover from errors</li>
+          <li>Prototype and test voice interactions with dental professionals, turning findings into design improvements that fit hands-busy clinical workflows</li>
+          <li>Partner with product, engineering, and AI teams to define system behavior, prompts, and on-screen feedback that help users trust the output</li>
+        </ul>
+      </div>
+      <div class="job">
+        <h3>Weedmaps (Ghost Management Group)</h3>
+        <p class="roles">Senior Product Designer · Aug 2023 – Apr 2026<br>Product Designer · Nov 2021 – Aug 2023</p>
+        <ul>
+          <li>Led design across several B2C and B2B teams, redesigning multiple surfaces with these results:<ul><li>Deal claims up 45% on Android, 52.4% on iOS, and 182.1% on mobile web</li><li>Engagement rate up 13.8% on Android, 15.2% on iOS, and 22.9% on mobile web</li><li>Order conversion rate up 24.9% on Android, 29.1% on iOS, and 40.7% on mobile web</li></ul></li>
+          <li>Informed B2B and B2C design decisions through client interviews and unmoderated tests on usertesting.com</li>
+          <li>Built B2B and B2C prototypes and contributed to the design system to keep web and native consistent</li>
+          <li>Partnered with engineering, product, and research, and presented design decisions to groups of 200+</li>
+        </ul>
+      </div>
+      <div class="job">
+        <h3>Goodfair</h3>
+        <p class="roles">UX UI Designer · Jun 2021 – Oct 2021</p>
+        <ul>
+          <li>Redesigned navigation, collection, product, brand, and cart pages on desktop and mobile web</li>
+          <li>Increased average order value by $3.30 (7.4%) and collection page views by 136.56%, a metric correlated with conversion</li>
+          <li>Analyzed Heap data, interviewed users by phone, and built personas to guide design choices</li>
+        </ul>
+      </div>
+      <div class="job">
+        <h3>Wolven</h3>
+        <p class="roles">Lead Designer · Jan – May 2021<br>Senior Designer · May – Dec 2020<br>Freelance · May 2019 – May 2020</p>
+        <ul>
+          <li>Managed the entire marketing team, creating an inclusive and supportive culture</li>
+          <li>Iterated on the eCommerce site, including a cart upsell and video content, and built the brand aesthetic and design system</li>
+        </ul>
+      </div>
+      <div class="job">
+        <h3>IGC</h3>
+        <p class="roles">Designer · May – Dec 2020<br>Freelance Designer · Oct 2019 – May 2020</p>
+        <ul>
+          <li>Created the design system and partnered with developers on QA to ensure accurate, polished execution</li>
+        </ul>
+      </div>
+      <div class="job">
+        <h3>REQ</h3>
+        <p class="roles">Visual Designer · Jul 2018 – Apr 2020<br>Jr Visual Designer · May 2017 – Jul 2018</p>
+        <ul>
+          <li>Redesigned a hotel and casino website, winning a Bronze Horizon Interactive Award for Best Travel &amp; Tourism Website</li>
+          <li>Redesigned the website for Lifetime’s <i>American Beauty Star</i>, increasing returning users by 1,600%</li>
+          <li>Designed for clients including Hard Rock Hotels, It’s a 10 Haircare, Utz Snacks, American Standard, and Rock ’n’ Roll Marathon</li>
+        </ul>
+      </div>
+
+      <h2>Education</h2>
+      <div class="job">
+        <h3>San Diego State University</h3>
+        <p class="roles">Bachelor of Arts in Graphic Design<br>Minor in Marketing</p>
+      </div>
+
+      <h2>Skills</h2>
+      <div class="skills">
+        <div>
+          <h3>Design</h3>
+          <ul>
+            <li>Product Design</li>
+            <li>AI Product Design</li>
+            <li>Voice UI</li>
+            <li>Conversation Design</li>
+            <li>Design Systems</li>
+            <li>Accessible Design</li>
+            <li>Responsive Design</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Research</h3>
+          <ul>
+            <li>User Research</li>
+            <li>Usability Testing</li>
+            <li>Journey Mapping</li>
+            <li>Prototyping</li>
+            <li>Wireframing</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Platforms</h3>
+          <ul>
+            <li>iOS</li>
+            <li>Android</li>
+            <li>SaaS</li>
+            <li>eCommerce</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Tools &amp; craft</h3>
+          <ul>
+            <li>Figma</li>
+            <li>Adobe Creative Suite</li>
+            <li>XD</li>
+            <li>Animation</li>
+            <li>Branding</li>
+            <li>Typography</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================= REFERENCES ================= -->
+    <article id="references" data-page data-title="References">
+      <h1>References</h1>
+      <ul class="refs">
+        <li>
+          <blockquote>“Alanna is an exceptionally hard worker that always goes above and beyond what's asked of her. She is a strategic and holistic thinker with a close attention to detail, which ensures thought through design solutions for all of her projects. In the recent changing environment, we've asked Alanna to contribute on several different parts of the B2C experience in order to manage the workload efficiently, and Alanna always makes sure she understands the scope fully, and pushes for clarity to design for user centric considerations wherever she is needed. Alanna is also always the first to offer her time when I ask the design team for volunteers on extra support on urgent design needs. Her overall recent contributions have resulted in successful metrics on listings pages and deals flows. I'm very impressed with how she keeps rising to the occasion and becoming a more experienced designer every quarter. She continues to bring a positive and inquisitive attitude no matter what is asked of her, and she has become a trusted respected and collaborative design partner for the design team and the EPD org at large.”</blockquote>
+          <p class="cite"><b>Karin Nord</b><br>VP, Design, Weedmaps</p>
+        </li>
+        <li>
+          <blockquote>“Alanna is exceeding expectations in her role as Product Designer. She has moved around to different teams, from Deals to Brands, and always rises to the occasion. Instead of being paralyzed by the new context, she jumps headfirst into learning the space and partnering to find solutions. I was especially impressed when she investigated the Brands space and came back to Product with user-centric, high impact feature ideas for B2B. You can throw any problem at Alanna, and she is going to quickly and mindfully provide a solution. I can always count on her to tackle any challenge, no matter the domain. Furthermore, she has designed for both B2B and B2C with ease, as seen with both Deals and Brands. She turns work around fast, is very communicative about her progress and welcomes feedback. She is dependable and talented.”</blockquote>
+          <p class="cite"><b>Bobby Feingold</b><br>Design Manager, Weedmaps</p>
+        </li>
+        <li>
+          <blockquote>“I really value working with Alanna. Mine and her partnership is one of the best I’ve ever had at a company and I am excited to continue working with her. She is great at coming up with new ideas for the product and really getting hands on with the direction of the product. I think she should continue contributing her ideas to the team/product and I believe the deals product is going to be led in an excellent direction with her design skills and partnership.”</blockquote>
+          <p class="cite"><b>Gramm Nixon</b><br>Senior Product Manager, Weedmaps</p>
+        </li>
+        <li>
+          <blockquote>“Alanna can fill a room with warmth and kindness. Her thoughtfulness and insight makes her a brilliant designer. I was honored to work alongside her at Weedmaps. Every project she worked on was elevated to the highest grade. Anything we collaborated on, her thoughtfulness always led to asking great questions, producing top designs and documenting every stage. If you needed help or had a question she was always quick to be there for you. She is an asset to any organization.”</blockquote>
+          <p class="cite"><b>Chase O'Grady</b><br>Senior Product Designer, Weedmaps</p>
+        </li>
+        <li>
+          <blockquote>“Alanna is doing a great job. She was assigned to the Brands domain for about 3 months. She quickly got up to speed and started contributing in a short time. We lack an understanding of brands, so her quick onboarding is an accomplishment. During those 3 months, she designed 2 major initiatives: new market brands and brand-led verifications. In addition to that, she designed improvements to several other products and features, such as brand listings, preferred retailers, navigations, and more.”</blockquote>
+          <p class="cite"><b>Rafael Silvany</b><br>Product Manager, Weedmaps</p>
+        </li>
+        <li>
+          <blockquote>“Alanna is an exceptionally talented designer and communicator. She hit the ground running with our Brands squad by immediately digging into new features &amp; functionality with Product, and collaborating with Engineering to make things real. She takes full ownership on the features we've developed together, seeing them through to Acceptance + Production to ensure we've hit all functional + design requirements.”</blockquote>
+          <p class="cite"><b>Joseph Venditti</b><br>Engineering Manager, Weedmaps</p>
+        </li>
+        <li>
+          <blockquote>“I had the pleasure to work alongside Alanna at Weedmaps. I found her to be a great team player who made impactful contributions. She was always engaged during design critiques and frequently sharing design inspiration and case studies in our product design channels. Her product thinking was exceptional and her personality shined whenever she presented work or ideas that inspired our team. I look forward to seeing all she accomplishes in her craft and career.”</blockquote>
+          <p class="cite"><b>Brian Clark</b><br>Senior Product Designer, Weedmaps</p>
+        </li>
+        <li>
+          <blockquote>“Alanna did an amazing job of designing our clothing website out of its old theme into something cutting edge, functional, and new! It is so important to have a hardworking, passionate, and in-tune designer if you want to get anywhere with revitalizing or building a site. Hundreds of thousands of customers a month enjoyed Alanna's site refresh which lead to measurable and real impact to our performance. Alanna is a real artist and Figma is her canvas!”</blockquote>
+          <p class="cite"><b>Nick Mesiano</b><br>Software Engineer, Goodfair</p>
+        </li>
+        <li>
+          <blockquote>“Alanna is such a mighty and innovative force! Her skill in UX design is unparalleled and within moments of meeting her you will understand through and through how passionate and talented she is. Her work truly optimized and propelled the Goodfair website and brand image immensely. She is diligent, visionary, and humble. Alanna is an incredible asset to any team and I cannot recommend her highly enough!”</blockquote>
+          <p class="cite"><b>Christy Lee</b><br>Strategic Partnerships Manager, Goodfair</p>
+        </li>
+        <li>
+          <blockquote>“Alanna is an amazingly talented UI/UX designer. We were working together on the clothing eCommerce startup redesign. Alanna's approach is so professional and creative, she provided us with high-converting mockups for every step of the user flow. It brought us an amazing brand awareness and such a difference to the website feel. From a technical perspective, Alanna's mockups were highly professional and easy to work with. Alanna will be a perfect fit for any eCommerce company that wants to build its brand and increase the revenue.”</blockquote>
+          <p class="cite"><b>Oleksandr Mashkovstev</b><br>Software Engineer, Goodfair</p>
+        </li>
+      </ul>
+    </article>
+
+  </main>
+</div>
+<script src="js/site.js"></script>
+</body>
+</html>
