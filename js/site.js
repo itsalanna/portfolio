@@ -36,10 +36,7 @@
     el.className = "next";
     el.innerHTML = '<a href="#' + prev.id + '">← ' + esc(prev.dataset.title) + "</a>" +
       '<a href="#' + next.id + '">' + esc(next.dataset.title) + " →</a>";
-    const fin = document.createElement("span");
-    fin.className = "flower fin";
-    fin.setAttribute("aria-hidden", "true");
-    a.append(fin, el);
+    a.appendChild(el);
   });
 
   /* --- Show one page at a time ------------------------------------------ */
@@ -56,7 +53,13 @@
     spy();
     document.title = (target.dataset.title || "") + ", " + name;
 
-    if (el && el !== target) el.scrollIntoView();
+    if (el && el !== target) {
+      el.scrollIntoView();
+      // Keep the clicked section marked, even if the page can't scroll far
+      // enough to bring it to the top (sections near the end of a page)
+      picked = { id: el.id, y: window.scrollY };
+      spy();
+    }
     else if (fromClick) {
       // On phones the right column sits below the left, so jump to it
       const stacked = window.matchMedia("(max-width: 820px)").matches;
@@ -64,7 +67,9 @@
     }
   }
   // Mark the section you're reading in the left column
+  let picked = null;
   function spy() {
+    if (picked && Math.abs(window.scrollY - picked.y) > 40) picked = null;
     const open = navList.querySelector(".open .sub");
     navList.querySelectorAll(".sub [aria-current]").forEach((l) => l.removeAttribute("aria-current"));
     if (!open) return;
@@ -72,7 +77,7 @@
     let cur = null;
     links.forEach((l) => {
       const h = document.getElementById(l.getAttribute("href").slice(1));
-      if (h.getBoundingClientRect().top < 140) cur = l;
+      if (picked ? h.id === picked.id : h.getBoundingClientRect().top < 140) cur = l;
     });
     links.forEach((l) => (l === cur ? l.setAttribute("aria-current", "location") : l.removeAttribute("aria-current")));
   }

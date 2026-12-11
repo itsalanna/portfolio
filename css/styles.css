@@ -97,29 +97,14 @@ img { display: block; max-width: 100%; height: auto; }
 }
 .nav-head { margin-bottom: 6px; }
 
-.list { list-style: none; margin: 0 0 24px; padding: 0 0 0 26px; }
+.list { list-style: none; margin: 0 0 24px; padding: 0 0 0 1ch; }
 .list li { padding: 1px 0; }
 .list a { display: inline-block; padding: 2px 4px; margin-left: -4px; }
 
-/* Selected link: a thin box around the text */
 /* Nav links: plain text; the selected (and hovered) link is underlined */
-.nav a { position: relative; text-decoration: none; }
-.nav a:hover { background: none; color: var(--ink); text-decoration: underline; }
-
-/* Selected page and section: a small flower to the left of the link */
-.nav a[aria-current]::before {
-  content: "";
-  position: absolute;
-  left: -20px;
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  margin-top: -8px;
-  background: var(--ink);
-  -webkit-mask: url("../assets/logomark.svg") center / contain no-repeat;
-          mask: url("../assets/logomark.svg") center / contain no-repeat;
-}
-.nav .sub a[aria-current]::before { width: 13px; height: 13px; margin-top: -6.5px; left: -17px; }
+.nav a { text-decoration: none; }
+.nav a:hover,
+.nav a[aria-current] { background: none; color: var(--ink); text-decoration: underline; }
 
 /* Section links under the selected project */
 .list .sub { display: none; list-style: none; margin: 2px 0 6px; padding: 0 0 0 2ch; font-size: 12px; }
@@ -238,9 +223,8 @@ img { display: block; max-width: 100%; height: auto; }
   padding: 20px 0 0;
 }
 .next a:last-child { margin-left: auto; text-align: right; }
+.next a:hover { background: none; color: var(--ink); text-decoration: none; }
 
-/* End-of-project flower, above the "Next" link */
-.fin { width: 44px; height: 44px; margin: 64px auto 0; }
 
 /* Title background and divider, and the footer divider, run the full width
    of the right column (from the left column's edge to the window's edge) */
