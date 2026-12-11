@@ -8,6 +8,7 @@
   color-scheme: light;
   --ink: #000;
   --paper: #fff;
+  --line: #d6d6d6;       /* rules and borders: a shade off the background */
   --side: 320px;         /* width of the left column */
   --pad: 24px;
   --font: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -15,9 +16,9 @@
 
 /* Dark mode: swap the two colors. Follows the visitor's system setting
    until they pick Light or Dark at the bottom of the left column. */
-:root[data-theme="dark"] { color-scheme: dark; --ink: #fff; --paper: #000; }
+:root[data-theme="dark"] { color-scheme: dark; --ink: #fff; --paper: #000; --line: #3a3a3a; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { color-scheme: dark; --ink: #fff; --paper: #000; }
+  :root:not([data-theme="light"]) { color-scheme: dark; --ink: #fff; --paper: #000; --line: #3a3a3a; }
 }
 :root[data-theme="dark"] .logo img { filter: invert(1); }
 @media (prefers-color-scheme: dark) {
@@ -57,7 +58,7 @@ img { display: block; max-width: 100%; height: auto; }
   display: flex;
   flex-direction: column;
   padding: var(--pad);
-  border-right: 1px solid var(--ink);
+  border-right: 1px solid var(--line);
 }
 
 .main {
@@ -89,13 +90,15 @@ img { display: block; max-width: 100%; height: auto; }
 .list li { padding: 1px 0; }
 .list a { display: inline-block; padding: 2px 4px; margin-left: -4px; }
 
-.nav a[aria-current="page"] { background: var(--ink); color: var(--paper); text-decoration: none; }
+/* Selected link: a thin box around the text */
+.nav a[aria-current="page"] { box-shadow: inset 0 0 0 1px var(--ink); text-decoration: none; }
+.nav a[aria-current="page"]:hover { background: none; color: var(--ink); }
 
 /* Small fact tables (About, Contact) */
 .facts { width: 100%; max-width: 560px; border-collapse: collapse; margin: 24px 0 0; }
 .facts th,
 .facts td { padding: 6px 16px 6px 0; text-align: left; vertical-align: top; }
-.facts tr { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.facts tr { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .facts th { width: 9em; font-weight: 400; }
 .facts td { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
@@ -108,8 +111,9 @@ img { display: block; max-width: 100%; height: auto; }
   padding: 2px 4px; margin: 0 -4px; cursor: pointer;
   text-decoration: underline; text-underline-offset: 2px;
 }
-.theme button:hover,
-.theme button[aria-pressed="true"] { background: var(--ink); color: var(--paper); text-decoration: none; }
+.theme button:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
+.theme button[aria-pressed="true"],
+.theme button[aria-pressed="true"]:hover { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); text-decoration: none; }
 .theme button:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
 
 /* --- Right column --------------------------------------------------------- */
@@ -133,8 +137,16 @@ img { display: block; max-width: 100%; height: auto; }
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
 }
+
+.main h2 { scroll-margin-top: 16px; }
+
+/* "Contents" list at the top of long projects (built from the <h2>s) */
+.toc { margin: 8px 0 0; }
+.toc-head { margin: 0 0 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; }
+.main .toc ul { list-style: none; margin: 0; padding: 0 0 0 1ch; }
+.toc li { padding: 1px 0; }
 
 .main p,
 .main ul { max-width: 68ch; }
@@ -143,7 +155,7 @@ img { display: block; max-width: 100%; height: auto; }
 .meta { border-collapse: collapse; margin: 0 0 24px; }
 .meta th,
 .meta td { padding: 4px 24px 4px 0; text-align: left; }
-.meta tr { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.meta tr { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .meta th { font-weight: 400; }
 
 /* Image placeholder. Replace with an <img> when ready. */
@@ -153,9 +165,9 @@ img { display: block; max-width: 100%; height: auto; }
   justify-content: center;
   aspect-ratio: 16 / 10;
   margin: 16px 0 0;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line);
 }
-.main article > img { margin-top: 16px; border: 1px solid var(--ink); width: 100%; }
+.main article > img { margin-top: 16px; border: 1px solid var(--line); width: 100%; }
 
 .caption { margin: 6px 0 0; font-size: 13px; }
 
@@ -163,7 +175,7 @@ img { display: block; max-width: 100%; height: auto; }
 .main h3 { margin: 28px 0 6px; font-size: 14px; font-weight: 600; }
 .main figure { margin: 0; }
 .main figure img { width: 100%; height: auto; }
-.main figure.doc img { border: 1px solid var(--ink); }   /* flat documents get a thin frame */
+.main figure.doc img { border: 1px solid var(--line); }   /* flat documents get a thin frame */
 .main figure.narrow { max-width: 260px; margin: 20px 0; }
 .main figure.mid { max-width: 440px; margin: 20px 0; }
 .main figure.phone { max-width: 300px; margin: 20px 0; }
@@ -191,14 +203,14 @@ img { display: block; max-width: 100%; height: auto; }
   gap: 16px;
   margin-top: 56px;
   padding-top: 8px;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--line);
 }
 
 /* Flow charts: boxes and arrows built in HTML (see README) */
 .chart {
   margin: 24px 0 !important;
   display: flex; flex-direction: column;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line);
   padding: 20px 24px 28px;
 }
 .main .chart figcaption {
@@ -264,7 +276,7 @@ img { display: block; max-width: 100%; height: auto; }
 
 /* References */
 .main .refs { list-style: none; margin: 0; padding: 0; max-width: none; }
-.refs li { padding: 20px 0; border-top: 1px dashed var(--ink); }
+.refs li { padding: 20px 0; border-top: 1px dashed var(--line); }
 .refs li:first-child { border-top: 0; padding-top: 8px; }
 .refs blockquote { margin: 0; }
 .cite { margin: 10px 0 0; }
@@ -277,7 +289,7 @@ img { display: block; max-width: 100%; height: auto; }
     position: static;
     height: auto;
     border-right: 0;
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--line);
     padding: 20px 16px;
   }
   .main { padding: 24px 16px 64px; }

@@ -27,6 +27,21 @@
     a.appendChild(el);
   });
 
+  /* --- "Contents" links at the top of projects with section headings --- */
+  projects.forEach((a) => {
+    const heads = [...a.querySelectorAll("h2")];
+    if (heads.length < 2) return;
+    heads.forEach((h) => {
+      if (!h.id) h.id = a.id + "-" + h.textContent.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    });
+    const toc = document.createElement("nav");
+    toc.className = "toc";
+    toc.setAttribute("aria-label", "Sections");
+    toc.innerHTML = '<p class="toc-head">Contents</p><ul>' +
+      heads.map((h) => '<li><a href="#' + h.id + '">' + esc(h.textContent) + "</a></li>").join("") + "</ul>";
+    heads[0].before(toc);
+  });
+
   /* --- Show one page at a time ------------------------------------------ */
   function show(hash, fromClick) {
     // A hash can name an article (#deals) or something inside one (#references)
