@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found, Alanna Garrigan</title>
+  <link rel="icon" href="/assets/logomark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script>
+    /* Old addresses from the previous site go straight to the matching page */
+    (function () {
+      var moved = {
+        "/weedmaps-menu2026": "/#weedmaps-menu",
+        "/weedmaps-events": "/#weedmaps-events",
+        "/weedmaps-420": "/#weedmaps-420",
+        "/about": "/#about",
+        "/contact": "/#hello",
+        "/references": "/#references",
+        "/resume": "/#resume"
+      };
+      var path = location.pathname.replace(/\/+$/, "").toLowerCase();
+      if (moved[path]) location.replace(moved[path]);
+    })();
+    try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <main class="lost">
+    <span class="flower" aria-hidden="true"></span>
+    <h1>Page not found</h1>
+    <p>This page doesn't exist, or it moved.</p>
+    <p><a href="/">Go to the homepage</a></p>
+  </main>
+</body>
+</html>

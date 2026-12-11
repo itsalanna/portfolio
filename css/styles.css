@@ -68,7 +68,18 @@ img { display: block; max-width: 100%; height: auto; }
 /* --- Left column ---------------------------------------------------------- */
 .logo { display: flex; align-items: center; gap: 12px; align-self: flex-start; text-decoration: none; }
 .logo:hover { background: none; }
-.logo-mark { width: 44px; height: 44px; }
+.logo-mark { width: 44px; height: 44px; animation: bloom 24s linear infinite paused; }
+.logo:hover .logo-mark { animation-play-state: running; }   /* the flower turns slowly on hover */
+@keyframes bloom { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .logo-mark { animation: none; } }
+
+/* The flower, drawn in the text color (used as a marker and an end mark) */
+.flower {
+  display: block;
+  background: var(--ink);
+  -webkit-mask: url("../assets/logomark.svg") center / contain no-repeat;
+          mask: url("../assets/logomark.svg") center / contain no-repeat;
+}
 .logo-word { height: 44px; width: auto; }
 
 /* Left navigation: ABOUT / PROJECTS / CONTACT */
@@ -86,15 +97,29 @@ img { display: block; max-width: 100%; height: auto; }
 }
 .nav-head { margin-bottom: 6px; }
 
-.list { list-style: none; margin: 0 0 24px; padding: 0 0 0 1ch; }
+.list { list-style: none; margin: 0 0 24px; padding: 0 0 0 1.4em; }
 .list li { padding: 1px 0; }
 .list a { display: inline-block; padding: 2px 4px; margin-left: -4px; }
 
 /* Selected link: a thin box around the text */
 /* Nav links: plain text; the selected (and hovered) link is underlined */
-.nav a { text-decoration: none; }
-.nav a:hover,
-.nav a[aria-current] { background: none; color: var(--ink); text-decoration: underline; }
+.nav a { position: relative; text-decoration: none; }
+.nav a:hover { background: none; color: var(--ink); text-decoration: underline; }
+
+/* Selected page and section: a small flower to the left of the link */
+.nav a[aria-current]::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  background: var(--ink);
+  -webkit-mask: url("../assets/logomark.svg") center / contain no-repeat;
+          mask: url("../assets/logomark.svg") center / contain no-repeat;
+}
+.nav .sub a[aria-current]::before { width: 9px; height: 9px; margin-top: -4.5px; left: -11px; }
 
 /* Section links under the selected project */
 .list .sub { display: none; list-style: none; margin: 2px 0 6px; padding: 0 0 0 2ch; font-size: 12px; }
@@ -111,6 +136,7 @@ img { display: block; max-width: 100%; height: auto; }
 
 .foot { margin-top: auto; padding-top: 32px; font-size: 13px; }
 .copy { margin: 8px 0 0; }
+.flower.inline { display: inline-block; width: 0.9em; height: 0.9em; vertical-align: -0.1em; margin: 0 0.15em; }
 
 /* Light / Dark toggle */
 .theme button {
@@ -207,9 +233,12 @@ img { display: block; max-width: 100%; height: auto; }
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 56px;
+  margin-top: 32px;
   padding-top: 8px;
 }
+
+/* End-of-project flower, above the "Next" link */
+.fin { width: 18px; height: 18px; margin: 56px auto 0; }
 
 /* Title background and divider, and the footer divider, run the full width
    of the right column (from the left column's edge to the window's edge) */
@@ -319,3 +348,12 @@ img { display: block; max-width: 100%; height: auto; }
   .logo-mark, .logo-word { height: 36px; width: auto; }
   .main h1 { font-size: 24px; }
 }
+
+/* --- 404 page ------------------------------------------------------------ */
+.lost {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 20px; min-height: 100vh; padding: var(--pad); text-align: center;
+}
+.lost .flower { width: 120px; height: 120px; }
+.lost h1 { margin: 12px 0 0; font-size: 28px; font-weight: 500; letter-spacing: 0.01em; }
+.lost p { margin: 0; }

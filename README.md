@@ -44,6 +44,11 @@ laptop and phone mockups). Give a flat document or screenshot a thin frame with
 `<figure class="doc">`. Use `class="phone"` or `class="narrow"` to keep tall images small,
 `<div class="pair">` for a desktop + mobile pair, `duo` for two equal columns, `trio` for three.
 
+## Page not found (404.html)
+
+GitHub Pages shows `404.html` for any address that doesn't exist. It also sends old addresses from
+the previous site to the matching page: edit the `moved` list near the top of `404.html` to add more.
+
 ## Section links
 
 Projects with two or more `<h2>` section headings get links to each section in the left column,

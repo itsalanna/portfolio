@@ -33,7 +33,10 @@
     const el = document.createElement("p");
     el.className = "next";
     el.innerHTML = '<span></span><a href="#' + next.id + '">Next: ' + esc(next.dataset.title) + " →</a>";
-    a.appendChild(el);
+    const fin = document.createElement("span");
+    fin.className = "flower fin";
+    fin.setAttribute("aria-hidden", "true");
+    a.append(fin, el);
   });
 
   /* --- Show one page at a time ------------------------------------------ */
