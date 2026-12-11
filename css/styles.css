@@ -60,7 +60,9 @@ img { display: block; max-width: 100%; height: auto; }
 }
 
 .main {
+  --bleed: calc(100vw - var(--side));   /* width of the whole right column */
   padding: 0 clamp(24px, 5vw, 64px) 80px;
+  overflow-x: clip;
 }
 
 /* --- Left column ---------------------------------------------------------- */
@@ -130,8 +132,6 @@ img { display: block; max-width: 100%; height: auto; }
   z-index: 5;
   margin: 0 0 20px;
   padding: var(--pad) 0 14px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
   letter-spacing: 0.01em;
   font-size: 28px;
   font-weight: 500;
@@ -203,13 +203,27 @@ img { display: block; max-width: 100%; height: auto; }
 }
 
 .next {
+  position: relative;
   display: flex;
   justify-content: space-between;
   gap: 16px;
   margin-top: 56px;
   padding-top: 8px;
-  border-top: 1px solid var(--line);
 }
+
+/* Title background and divider, and the footer divider, run the full width
+   of the right column (from the left column's edge to the window's edge) */
+.main h1::after,
+.next::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: var(--bleed);
+  transform: translateX(-50%);
+}
+.main h1::after { z-index: -1; top: 0; bottom: 0; background: var(--paper); border-bottom: 1px solid var(--line); }
+.next::before { top: 0; border-top: 1px solid var(--line); }
+.main .next { max-width: none; }
 
 /* Flow charts: boxes and arrows built in HTML (see README) */
 .chart {
@@ -297,7 +311,7 @@ img { display: block; max-width: 100%; height: auto; }
     border-bottom: 1px solid var(--line);
     padding: 20px 16px;
   }
-  .main { padding: 0 16px 64px; }
+  .main { --bleed: 100vw; padding: 0 16px 64px; }
   .main h1 { padding-top: 16px; }
   .foot { margin-top: 8px; padding-top: 0; }
   .copy { display: none; }
