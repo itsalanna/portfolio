@@ -9,6 +9,7 @@
   --ink: #161616;        /* near-black */
   --paper: #fff;
   --line: #d6d6d6;       /* rules and borders: a shade off the background */
+  --hi: #ececec;         /* highlight behind selected nav links */
   --side: 320px;         /* width of the left column */
   --pad: 24px;
   --font: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -16,9 +17,9 @@
 
 /* Dark mode: swap the two colors. Follows the visitor's system setting
    until they pick Light or Dark at the bottom of the left column. */
-:root[data-theme="dark"] { color-scheme: dark; --ink: #fff; --paper: #161616; --line: #3d3d3d; }
+:root[data-theme="dark"] { color-scheme: dark; --ink: #fff; --paper: #161616; --line: #3d3d3d; --hi: #2c2c2c; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { color-scheme: dark; --ink: #fff; --paper: #161616; --line: #3d3d3d; }
+  :root:not([data-theme="light"]) { color-scheme: dark; --ink: #fff; --paper: #161616; --line: #3d3d3d; --hi: #2c2c2c; }
 }
 :root[data-theme="dark"] .logo img { filter: brightness(0) invert(1); }
 @media (prefers-color-scheme: dark) {
@@ -91,8 +92,10 @@ img { display: block; max-width: 100%; height: auto; }
 .list a { display: inline-block; padding: 2px 4px; margin-left: -4px; }
 
 /* Selected link: a thin box around the text */
-.nav a[aria-current] { box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; }
-.nav a[aria-current]:hover { background: none; color: var(--ink); }
+/* Nav links: no underline; selected and hovered links get a soft highlight */
+.nav a { text-decoration: none; }
+.nav a:hover,
+.nav a[aria-current] { background: var(--hi); color: var(--ink); }
 
 /* Section links under the selected project */
 .list .sub { display: none; list-style: none; margin: 2px 0 6px; padding: 0 0 0 2ch; font-size: 12px; }
@@ -114,11 +117,10 @@ img { display: block; max-width: 100%; height: auto; }
 .theme button {
   font: inherit; color: var(--ink); background: none; border: 0;
   padding: 2px 4px; margin: 0 -4px; cursor: pointer;
-  text-decoration: underline; text-underline-offset: 2px;
+  text-decoration: none;
 }
-.theme button:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
-.theme button[aria-pressed="true"],
-.theme button[aria-pressed="true"]:hover { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; }
+.theme button:hover,
+.theme button[aria-pressed="true"] { background: var(--hi); color: var(--ink); }
 .theme button:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
 
 /* --- Right column --------------------------------------------------------- */
