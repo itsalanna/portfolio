@@ -191,6 +191,7 @@ img { display: block; max-width: 100%; height: auto; }
 .main h3 { margin: 28px 0 6px; font-size: 14px; font-weight: 600; }
 .main figure { margin: 0; }
 .main figure img { width: 100%; height: auto; }
+.main article > img.portrait { width: 100%; max-width: 360px; margin: 0 0 24px; border: 0; }
 .main figure.doc img { border: 1px solid var(--line); }   /* flat documents get a thin frame */
 .main figure.narrow { max-width: 260px; margin: 20px 0; }
 .main figure.mid { max-width: 440px; margin: 20px 0; }
