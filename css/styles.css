@@ -1,6 +1,7 @@
 /* ==========================================================================
    Alanna Garrigan — Portfolio
-   Early-web, frames-style layout. Black on white. Martian Mono only.
+   Early-web, frames-style layout. Black on white, or white on black in
+   dark mode. Martian Mono only.
    ========================================================================== */
 
 :root {
@@ -10,6 +11,17 @@
   --side: 320px;         /* width of the left column */
   --pad: 24px;
   --font: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* Dark mode: swap the two colors. Follows the visitor's system setting
+   until they pick Light or Dark at the bottom of the left column. */
+:root[data-theme="dark"] { color-scheme: dark; --ink: #fff; --paper: #000; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --ink: #fff; --paper: #000; }
+}
+:root[data-theme="dark"] .logo img { filter: invert(1); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .logo img { filter: invert(1); }
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -33,6 +45,8 @@ img { display: block; max-width: 100%; height: auto; }
   display: grid;
   grid-template-columns: var(--side) minmax(0, 1fr);
   min-height: 100vh;
+  max-width: 1208px;     /* left column + page width, centered in the window */
+  margin: 0 auto;
 }
 
 .side {
@@ -86,6 +100,17 @@ img { display: block; max-width: 100%; height: auto; }
 .facts td { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 .foot { margin-top: auto; padding-top: 32px; font-size: 13px; }
+.copy { margin: 8px 0 0; }
+
+/* Light / Dark toggle */
+.theme button {
+  font: inherit; color: var(--ink); background: none; border: 0;
+  padding: 2px 4px; margin: 0 -4px; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.theme button:hover,
+.theme button[aria-pressed="true"] { background: var(--ink); color: var(--paper); text-decoration: none; }
+.theme button:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
 
 /* --- Right column --------------------------------------------------------- */
 .main article { max-width: 760px; }
@@ -256,7 +281,8 @@ img { display: block; max-width: 100%; height: auto; }
     padding: 20px 16px;
   }
   .main { padding: 24px 16px 64px; }
-  .foot { display: none; }
+  .foot { margin-top: 8px; padding-top: 0; }
+  .copy { display: none; }
   .nav { margin-top: 24px; }
   .logo-mark, .logo-word { height: 36px; width: auto; }
   .main h1 { font-size: 24px; }

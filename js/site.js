@@ -79,4 +79,18 @@
     }, { rootMargin: "200px" });
     lotties.forEach((el) => io.observe(el));
   }
+
+  /* --- Light / dark toggle ------------------------------------------------ */
+  const root = document.documentElement;
+  const dark = window.matchMedia("(prefers-color-scheme: dark)");
+  const buttons = document.querySelectorAll("[data-theme-set]");
+  const current = () => root.dataset.theme || (dark.matches ? "dark" : "light");
+  const mark = () => buttons.forEach((b) => b.setAttribute("aria-pressed", b.dataset.themeSet === current()));
+  buttons.forEach((b) => b.addEventListener("click", () => {
+    root.dataset.theme = b.dataset.themeSet;
+    try { localStorage.setItem("theme", b.dataset.themeSet); } catch (e) {}
+    mark();
+  }));
+  dark.addEventListener("change", mark);
+  mark();
 }
