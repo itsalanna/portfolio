@@ -26,13 +26,16 @@
     .join("");
   const navLinks = [...document.querySelectorAll(".nav a")].filter((l) => !l.closest(".sub"));
 
-  /* --- "Next project" link at the bottom of each project ---------------- */
+  /* --- Previous / next project links at the bottom of each project ------ */
   projects.forEach((a, i) => {
-    const next = projects[(i + 1) % projects.length];
-    if (next === a) return;
+    const n = projects.length;
+    if (n < 2) return;
+    const prev = projects[(i - 1 + n) % n];
+    const next = projects[(i + 1) % n];
     const el = document.createElement("p");
     el.className = "next";
-    el.innerHTML = '<span></span><a href="#' + next.id + '">Next: ' + esc(next.dataset.title) + " →</a>";
+    el.innerHTML = '<a href="#' + prev.id + '">← ' + esc(prev.dataset.title) + "</a>" +
+      '<a href="#' + next.id + '">' + esc(next.dataset.title) + " →</a>";
     const fin = document.createElement("span");
     fin.className = "flower fin";
     fin.setAttribute("aria-hidden", "true");

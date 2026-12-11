@@ -97,7 +97,7 @@ img { display: block; max-width: 100%; height: auto; }
 }
 .nav-head { margin-bottom: 6px; }
 
-.list { list-style: none; margin: 0 0 24px; padding: 0 0 0 1.4em; }
+.list { list-style: none; margin: 0 0 24px; padding: 0 0 0 26px; }
 .list li { padding: 1px 0; }
 .list a { display: inline-block; padding: 2px 4px; margin-left: -4px; }
 
@@ -110,16 +110,16 @@ img { display: block; max-width: 100%; height: auto; }
 .nav a[aria-current]::before {
   content: "";
   position: absolute;
-  left: -13px;
+  left: -20px;
   top: 50%;
-  width: 11px;
-  height: 11px;
-  margin-top: -5.5px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
   background: var(--ink);
   -webkit-mask: url("../assets/logomark.svg") center / contain no-repeat;
           mask: url("../assets/logomark.svg") center / contain no-repeat;
 }
-.nav .sub a[aria-current]::before { width: 9px; height: 9px; margin-top: -4.5px; left: -11px; }
+.nav .sub a[aria-current]::before { width: 13px; height: 13px; margin-top: -6.5px; left: -17px; }
 
 /* Section links under the selected project */
 .list .sub { display: none; list-style: none; margin: 2px 0 6px; padding: 0 0 0 2ch; font-size: 12px; }
@@ -136,7 +136,7 @@ img { display: block; max-width: 100%; height: auto; }
 
 .foot { margin-top: auto; padding-top: 32px; font-size: 13px; }
 .copy { margin: 8px 0 0; }
-.flower.inline { display: inline-block; width: 0.9em; height: 0.9em; vertical-align: -0.1em; margin: 0 0.15em; }
+.flower.inline { display: inline-block; width: 1.5em; height: 1.5em; vertical-align: -0.45em; margin: 0 0.2em; }
 
 /* Light / Dark toggle */
 .theme button {
@@ -232,13 +232,15 @@ img { display: block; max-width: 100%; height: auto; }
   position: relative;
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 16px;
-  margin-top: 32px;
-  padding-top: 8px;
+  margin: 56px 0 0;
+  padding: 20px 0 0;
 }
+.next a:last-child { margin-left: auto; text-align: right; }
 
 /* End-of-project flower, above the "Next" link */
-.fin { width: 18px; height: 18px; margin: 56px auto 0; }
+.fin { width: 44px; height: 44px; margin: 64px auto 0; }
 
 /* Title background and divider, and the footer divider, run the full width
    of the right column (from the left column's edge to the window's edge) */
