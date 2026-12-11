@@ -66,7 +66,7 @@
     let cur = null;
     links.forEach((l) => {
       const h = document.getElementById(l.getAttribute("href").slice(1));
-      if (h.getBoundingClientRect().top < 120) cur = l;
+      if (h.getBoundingClientRect().top < 140) cur = l;
     });
     links.forEach((l) => (l === cur ? l.setAttribute("aria-current", "location") : l.removeAttribute("aria-current")));
   }

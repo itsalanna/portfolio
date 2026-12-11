@@ -60,7 +60,7 @@ img { display: block; max-width: 100%; height: auto; }
 }
 
 .main {
-  padding: var(--pad) clamp(24px, 5vw, 64px) 80px;
+  padding: 0 clamp(24px, 5vw, 64px) 80px;
 }
 
 /* --- Left column ---------------------------------------------------------- */
@@ -123,10 +123,16 @@ img { display: block; max-width: 100%; height: auto; }
 /* --- Right column --------------------------------------------------------- */
 .main article { max-width: 960px; margin: 0 auto; }   /* page content, centered in the right column */
 
+/* Page title: stays at the top of the window while you scroll */
 .main h1 {
-  margin: 0 0 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 0 20px;
+  padding: var(--pad) 0 14px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  letter-spacing: 0.01em;
   font-size: 28px;
   font-weight: 500;
   line-height: 1.2;
@@ -144,7 +150,7 @@ img { display: block; max-width: 100%; height: auto; }
   border-bottom: 1px solid var(--line);
 }
 
-.main h2 { scroll-margin-top: 16px; }
+.main h2 { scroll-margin-top: 96px; }   /* clears the sticky page title */
 
 
 .main p,
@@ -291,7 +297,8 @@ img { display: block; max-width: 100%; height: auto; }
     border-bottom: 1px solid var(--line);
     padding: 20px 16px;
   }
-  .main { padding: 24px 16px 64px; }
+  .main { padding: 0 16px 64px; }
+  .main h1 { padding-top: 16px; }
   .foot { margin-top: 8px; padding-top: 0; }
   .copy { display: none; }
   .nav { margin-top: 24px; }
