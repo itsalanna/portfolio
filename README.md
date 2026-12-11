@@ -44,10 +44,11 @@ laptop and phone mockups). Give a flat document or screenshot a thin frame with
 `<figure class="doc">`. Use `class="phone"` or `class="narrow"` to keep tall images small,
 `<div class="pair">` for a desktop + mobile pair, `duo` for two equal columns, `trio` for three.
 
-## Contents links
+## Section links
 
-Projects with two or more `<h2>` section headings get a "Contents" list at the top automatically,
-linking to each section. Add, rename or remove an `<h2>` and the list updates itself.
+Projects with two or more `<h2>` section headings get links to each section in the left column,
+under the project's name, while that project is open. Add, rename or remove an `<h2>` and the links
+update themselves.
 
 ## Animations (Lottie)
 

@@ -12,10 +12,19 @@
 
   /* --- Left-hand project list (titles come from data-title) ----------- */
   const navList = document.querySelector("[data-nav]");
+  // Projects with two or more <h2> sections get section links under them,
+  // shown while that project is open
+  const slug = (t) => t.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   navList.innerHTML = projects
-    .map((a) => '<li><a href="#' + a.id + '">' + esc(a.dataset.title) + "</a></li>")
+    .map((a) => {
+      const heads = [...a.querySelectorAll("h2")];
+      heads.forEach((h) => { if (!h.id) h.id = a.id + "-" + slug(h.textContent); });
+      const sub = heads.length < 2 ? "" : '<ul class="sub">' +
+        heads.map((h) => '<li><a href="#' + h.id + '">' + esc(h.textContent) + "</a></li>").join("") + "</ul>";
+      return '<li><a href="#' + a.id + '">' + esc(a.dataset.title) + "</a>" + sub + "</li>";
+    })
     .join("");
-  const navLinks = [...document.querySelectorAll(".nav a")];
+  const navLinks = [...document.querySelectorAll(".nav a")].filter((l) => !l.closest(".sub"));
 
   /* --- "Next project" link at the bottom of each project ---------------- */
   projects.forEach((a, i) => {
@@ -27,31 +36,18 @@
     a.appendChild(el);
   });
 
-  /* --- "Contents" links at the top of projects with section headings --- */
-  projects.forEach((a) => {
-    const heads = [...a.querySelectorAll("h2")];
-    if (heads.length < 2) return;
-    heads.forEach((h) => {
-      if (!h.id) h.id = a.id + "-" + h.textContent.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    });
-    const toc = document.createElement("nav");
-    toc.className = "toc";
-    toc.setAttribute("aria-label", "Sections");
-    toc.innerHTML = '<p class="toc-head">Contents</p><ul>' +
-      heads.map((h) => '<li><a href="#' + h.id + '">' + esc(h.textContent) + "</a></li>").join("") + "</ul>";
-    heads[0].before(toc);
-  });
-
   /* --- Show one page at a time ------------------------------------------ */
   function show(hash, fromClick) {
     // A hash can name an article (#deals) or something inside one (#references)
     const el = hash && document.getElementById(hash);
     const target = (el && el.closest("article")) || articles[0];
     articles.forEach((a) => (a.hidden = a !== target));
-    navLinks.forEach((t) =>
-      t.getAttribute("href") === "#" + target.id
-        ? t.setAttribute("aria-current", "page")
-        : t.removeAttribute("aria-current"));
+    navLinks.forEach((t) => {
+      const on = t.getAttribute("href") === "#" + target.id;
+      on ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current");
+      t.parentElement.classList.toggle("open", on);
+    });
+    spy();
     document.title = (target.dataset.title || "") + ", " + name;
 
     if (el && el !== target) el.scrollIntoView();
@@ -61,6 +57,26 @@
       stacked ? main.scrollIntoView() : window.scrollTo(0, 0);
     }
   }
+  // Mark the section you're reading in the left column
+  function spy() {
+    const open = navList.querySelector(".open .sub");
+    navList.querySelectorAll(".sub [aria-current]").forEach((l) => l.removeAttribute("aria-current"));
+    if (!open) return;
+    const links = [...open.querySelectorAll("a")];
+    let cur = null;
+    links.forEach((l) => {
+      const h = document.getElementById(l.getAttribute("href").slice(1));
+      if (h.getBoundingClientRect().top < 120) cur = l;
+    });
+    links.forEach((l) => (l === cur ? l.setAttribute("aria-current", "location") : l.removeAttribute("aria-current")));
+  }
+  let ticking = false;
+  window.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { spy(); ticking = false; });
+  }, { passive: true });
+
   window.addEventListener("hashchange", () => show(location.hash.slice(1), true));
   show(location.hash.slice(1), false);
 
