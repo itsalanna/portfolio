@@ -249,7 +249,7 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
             case "figures": {
               const sum = b.items.reduce((t, f) => t + f.ar, 0);
               return (
-                <M key={bi} className="figs" style={{ "--sum": sum, "--n": b.items.length } as React.CSSProperties} {...props}>
+                <M key={bi} className={`figs ${b.fill ? "fill" : ""}`} style={{ "--sum": sum, "--n": b.items.length } as React.CSSProperties} {...props}>
                   {b.items.map((f) => (
                     <figure key={f.src} className={`fig ${f.src.startsWith("/about/") ? "portrait" : ""}`} style={{ "--ar": f.ar } as React.CSSProperties}>
                       {measure ? (
@@ -260,7 +260,7 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
                         // eslint-disable-next-line @next/next/no-img-element
                         <img className={`fig-media ${f.opaque ? "framed" : ""}`} src={f.src} alt={f.caption} loading="lazy" />
                       )}
-                      <figcaption className="caption">{f.caption}</figcaption>
+                      {!f.hideCaption && <figcaption className="caption">{f.caption}</figcaption>}
                     </figure>
                   ))}
                 </M>

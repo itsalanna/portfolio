@@ -600,3 +600,16 @@ html.dark {
 @media (max-width: 639px) { .sheet-body { --fig-share: 34cqh; } }
 /* phones: captions under narrow images wrap within the image's width */
 @media (max-width: 639px) { .fig .caption { font-size: 10px; overflow-wrap: anywhere; hyphens: none; -webkit-hyphens: none; } }
+
+/* {{fill}}: the page stacks its text and lets the images take the rest of the height,
+   as large as fits (by height and by width), centred */
+.sheet-body:has(> .figs.fill) { display: flex; flex-direction: column; columns: auto; }
+.sheet-body > .figs.fill {
+  flex: 1 1 0; min-height: 0; width: 100%; margin: 0.4em 0 0;
+  container-type: size; justify-content: center; align-items: center;
+}
+.figs.fill .fig {
+  flex: none; aspect-ratio: var(--ar); width: auto;
+  height: min(100cqh, calc((100cqw - (var(--n) - 1) * 20px) / var(--sum)));
+}
+.figs.fill .fig-media { width: 100%; height: 100%; }
