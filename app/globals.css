@@ -1,0 +1,602 @@
+/* every line on the site: 1.5px, except on 3× phone screens, where 1.5px falls between device
+   pixels and lines blur unevenly; there 4/3px is exactly 4 device pixels, so all lines match */
+:root { --stroke: 1.5px; }
+@media (min-resolution: 2.5dppx) { :root { --stroke: calc(4px / 3); } }
+/* SVG lines (the box, folders, the X) follow the same width */
+svg [stroke-width="1.5"] { stroke-width: var(--stroke); }
+
+/* ───────────── tokens (DESIGN_BIBLE §3, §7.1) ───────────── */
+:root {
+  --bg: #ffffff;        /* wall (upper half): white */
+  --box: #ffffff;       /* box faces: white */
+  --box-inside: #ffffff;/* interior floor: white */
+  --box-line: #0a0a0a;  /* box lines + title: black */
+  --table: #ffffff;    /* table (lower half): white, edged by a black line at the midline */
+  --shadow: #ebe9e5;   /* flat shadow: the one soft grey, so the box still sits on the table */
+  --paper-white: #f7f5f0;
+  --ink: #0a0a0a;
+
+  --file-white: #ffffff;
+  --file-pink: #f4b8ad;
+  --file-orange: #ee8d1b;
+  --file-yellow: #f6d65e;
+  --file-sage: #9ec5ac;
+  --file-coral: #e8545b;
+  --file-slate: #4a6b79;
+  --file-plum: #3a2a3b;
+  --file-forest: #1e2d25;
+  --cream: #f3eee4;
+
+  --mark-red: #d9482b;
+  --mark-cream: #f3eee4;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-draw: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  --ease-settle: cubic-bezier(0.22, 1.25, 0.36, 1);
+
+  /* one typeface for everything */
+  --type: "General Sans", Arial, Helvetica, sans-serif;
+  --display: var(--type);
+  /* tab names and headings: Nimbus Sans Condensed Bold (Adobe Fonts) */
+  --head: "nimbus-sans-condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+body { font-family: var(--type); overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+
+.sr-only,
+.sr-only-nav {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ───────────── the scene / box ───────────── */
+.scene {
+  position: fixed; inset: 0;
+  transform-origin: 50% 50%;
+  transition: filter 900ms var(--ease-inout), opacity 900ms var(--ease-inout), transform 900ms var(--ease-inout);
+}
+.scene.fast { transition-duration: 450ms; }
+.scene.receded { filter: blur(18px); opacity: 0.25; transform: scale(0.94); }
+.scene.dimmed { opacity: 0.25; transition: opacity 200ms linear; }
+.scene.no-trans { transition: none; }
+
+.scroller { position: absolute; inset: 0; overflow: hidden; }
+.front .scroller {
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.front .scroller::-webkit-scrollbar { display: none; }
+.snap { position: absolute; top: 0; width: 1px; height: 1px; scroll-snap-align: start; }
+
+.filebox { display: block; }
+.face-paper { fill: var(--box); stroke: var(--box-line); }
+.face-ink { fill: var(--box-inside); stroke: var(--box-line); }
+.filler { fill: var(--paper-white); stroke: var(--ink); }
+
+.box-label {
+  font-family: var(--display);
+  fill: var(--ink);
+  letter-spacing: 0.01em;
+}
+.card-label { font-family: var(--head); font-weight: 700; }
+.card-code { font-family: var(--display); }
+
+/* cards in the box */
+.card { cursor: pointer; }
+.card-lift { transition: transform 240ms var(--ease-settle); }
+.card:hover .card-lift,
+.card.is-focus .card-lift { transform: translateY(var(--hov)); transition-timing-function: var(--ease-out); }
+.card:active .card-lift { transform: translateY(calc(var(--hov) * 0.88)); transition-duration: 90ms; }
+.card.is-lifted .card-lift { transform: translateY(var(--out)); transition: transform 250ms var(--ease-out); }
+.card.is-hidden { opacity: 0; }
+.card.is-idle .card-lift { animation: idle 1300ms var(--ease-out); }
+@keyframes idle {
+  40% { transform: translateY(var(--idle)); }
+  100% { transform: translateY(0); }
+}
+.card-ring { fill: none; stroke: var(--paper-white); opacity: 0; pointer-events: none; }
+.card-ring.ring-ink { stroke: var(--ink); }
+.card.is-focus .card-ring { opacity: 1; }
+.busy .card { pointer-events: none; }
+
+/* shared keyframes (annotations, stamp) */
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fillin { to { fill-opacity: 1; } }
+@keyframes fade { to { opacity: 1; } }
+
+.hint {
+  position: fixed; left: 24px; bottom: 18px; margin: 0;
+  font-size: 12px; letter-spacing: 0.02em;
+  color: var(--ink); opacity: 0.5;
+  transition: opacity 600ms var(--ease-out);
+  pointer-events: none;
+}
+.hint.wait { opacity: 0; transition: none; }
+.hint.gone { opacity: 0; }
+
+/* ───────────── flight (card → file) ───────────── */
+.flight {
+  position: fixed; left: 0; top: 0; z-index: 40;
+  transform-origin: 0 0; will-change: transform;
+  pointer-events: none;
+}
+
+/* ───────────── opened file (§6.3) ───────────── */
+.fileview { position: fixed; inset: 0; z-index: 50; }
+.fv-backdrop { position: absolute; inset: 0; }
+.fv-stack { position: absolute; visibility: hidden; }
+.revealed .fv-stack { visibility: visible; }
+.instant .fv-stack { animation: fade-in 200ms linear both; }
+@keyframes fade-in { from { opacity: 0; } }
+.gone .fv-stack { visibility: hidden; }
+
+.sheet {
+  position: absolute; inset: 0;
+  border-radius: 1px;
+  transition: transform 600ms var(--ease-out), opacity 500ms var(--ease-out);
+  overflow: hidden;
+}
+.sheet.behind { box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15); }
+.sheet.light { color: var(--ink); --mark: var(--mark-red); }
+.sheet.dark { color: var(--cream); --mark: var(--mark-cream); }
+.sheet-scroll {
+  position: relative; height: 100%; overflow-y: auto;
+  padding: 28px 40px 110px;
+  transition: opacity 170ms linear;
+  scrollbar-width: thin;
+}
+.closing .sheet-scroll,
+.closing .controls,
+.closing .sheet.behind { opacity: 0; transition: opacity 170ms linear; }
+
+.sheet-label h2 {
+  margin: 0 0 1.9em; font-weight: 400;
+  font-size: 12.5px; letter-spacing: 0.02em;
+}
+.sheet-body {
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  line-height: 1.35;
+  hyphens: auto; -webkit-hyphens: auto;
+  max-width: 40ch;
+}
+.sheet-body p { margin: 0 0 0.7em; text-indent: 0; }
+.sheet-body h3 {
+  font-weight: 400; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+  margin: 2em 0 0.6em; opacity: 0.75;
+}
+.sheet-body ul { list-style: none; margin: 0 0 0.6em; padding: 0; }
+.sheet-body li { padding-left: 2ch; text-indent: -2ch; }
+.sheet-body li::before { content: "— "; }
+.img { margin: 1.2em 0 1em; }
+.img-block, .img img { display: block; width: min(100%, 560px); aspect-ratio: 16 / 10; object-fit: cover; }
+.caption { display: block; font-size: 12px; letter-spacing: 0.02em; margin-top: 0.6em; opacity: 0.8; }
+
+/* annotations (§6.4) */
+.annot { position: relative; font-style: normal; white-space: nowrap; }
+.annot svg {
+  position: absolute; left: -0.45em; top: -0.3em;
+  width: calc(100% + 0.9em); height: calc(100% + 0.6em);
+  overflow: visible; pointer-events: none;
+}
+.annot path {
+  fill: none; stroke: var(--mark); stroke-width: 1.6; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: draw 500ms var(--ease-draw) both;
+}
+.stamp {
+  position: absolute; left: 26px; bottom: 18px; width: 108px; height: 108px;
+  opacity: 0.22; transform: rotate(-14deg); pointer-events: none;
+}
+.stamp circle {
+  fill: none; stroke: var(--mark); stroke-width: 1.5;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: draw 500ms var(--ease-draw) both;
+}
+.stamp text {
+  fill: var(--mark); font-family: var(--type); font-size: 9.4px; letter-spacing: 0.12em;
+  animation: fade-in 400ms linear both;
+}
+
+/* typed buttons (§6.5) */
+.controls { position: absolute; inset: 0; z-index: 100; pointer-events: none; transition: opacity 170ms linear; }
+.controls.light { color: var(--ink); --mark: var(--mark-red); }
+.controls.dark { color: var(--cream); --mark: var(--mark-cream); }
+.controls > * { pointer-events: auto; }
+.close { position: absolute; top: 14px; right: 26px; }
+.pager { position: absolute; right: 26px; bottom: 12px; display: flex; align-items: center; gap: 4px; }
+.count { font-size: 12px; letter-spacing: 0.02em; padding: 0 6px; }
+
+.tbtn {
+  position: relative; display: inline-block;
+  background: none; border: 0; padding: 10px 4px; margin: 0;
+  font-family: var(--type); font-size: 13px; letter-spacing: 0.02em;
+  color: inherit; cursor: pointer; text-decoration: none;
+}
+.sheet-body .tbtn { font-size: inherit; }
+.tbtn::after {
+  content: ""; position: absolute; left: 4px; right: 4px; bottom: 6px; height: var(--stroke);
+  background: currentColor; /* black underline, the same colour as the button text */ transform: scaleX(0); transform-origin: left;
+  transition: transform 200ms var(--ease-out);
+}
+.tbtn:hover::after, .kbd .tbtn:focus-visible::after { transform: scaleX(1); }
+.copy-wrap { display: inline-flex; flex-wrap: wrap; gap: 0.4em; align-items: baseline; }
+.copy-wrap .tbtn { font-size: 0.8em; }
+.swap { display: inline-grid; overflow: hidden; vertical-align: bottom; }
+.swap > span { grid-area: 1 / 1; transition: transform 250ms var(--ease-out), opacity 250ms var(--ease-out); }
+.swap > span.out { opacity: 0; }
+.swap > span:first-child.out { transform: translateY(-110%); }
+.swap > span:last-child.out { transform: translateY(110%); }
+
+:focus { outline: none; }
+:focus-visible { outline: none; }
+/* focus outlines only while the person is moving around with Tab */
+.kbd :focus-visible { outline: var(--stroke) solid currentColor; outline-offset: 4px; }
+.sheet-label h2:focus-visible { outline-offset: 6px; }
+
+/* ───────────── responsive (§8) ───────────── */
+@media (max-width: 639px) {
+  .sheet-scroll { padding: 20px 20px 120px; }
+  .sheet-body { font-size: 1.15rem; max-width: none; }
+  .close { top: 4px; right: 10px; }
+  .pager { right: 10px; bottom: 6px; }
+  .tbtn { min-height: 44px; min-width: 44px; }
+  .stamp { width: 84px; height: 84px; left: 16px; bottom: 54px; }
+  .hint { left: 16px; }
+}
+
+/* ───────────── reduced motion (§7.5) ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .card-lift, .sheet { transition-duration: 0ms !important; }
+  .annot path, .stamp circle, .stamp text { animation: none; stroke-dashoffset: 0; }
+  .card.is-idle .card-lift { animation: none; }
+}
+
+/* fixes */
+.tbtn.close { position: absolute; }
+.sheet-label h2:focus, .sheet-label h2:focus-visible { outline: none; }
+.sheet-scroll { scrollbar-width: none; }
+.sheet-scroll::-webkit-scrollbar { display: none; }
+.img-block, .img img { width: min(100%, 440px); }
+/* red marks vanish on coral/orange — use ink there */
+.sheet.on-coral, .controls.on-coral, .sheet.on-orange, .controls.on-orange { --mark: var(--ink); }
+
+/* single box: no sideways scrolling on mobile */
+.front .scroller { overflow: hidden; scroll-snap-type: none; }
+
+/* box title: General Sans, title case */
+.box-label {
+  font-family: "General Sans", var(--type);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+/* line-art shadow (a dark shadow would vanish on the black page) */
+.box-shadow { fill: var(--shadow); }
+@keyframes shadow-in { to { opacity: 1; } }
+
+/* dark box: white title */
+.box-label { fill: var(--box-line); }
+
+/* box title: Martian Mono, all caps, tracked out to fill the front */
+.box-label { font-family: var(--type); font-weight: 500; letter-spacing: 0; }
+
+/* flying folder matches the folder in the box: black outline + tab */
+.flight { box-shadow: 0 0 0 var(--stroke) var(--ink); }
+.flight-tab { position: absolute; bottom: 100%; box-shadow: 0 0 0 var(--stroke) var(--ink); clip-path: inset(-3px -3px 0 -3px); }
+/* let the browser prepare the blur/scale layer ahead of time */
+.scene { will-change: filter, transform, opacity; }
+
+/* the table: flat colour filling the lower half of the screen, cut at the midline */
+.table-surface { position: absolute; left: 0; right: 0; top: 50%; bottom: 0; background: var(--table); }
+
+/* ───────────── intro: the table is there first, then the box drops onto it ───────────── */
+.intro .box-group { animation: box-fall 1150ms 450ms both; }
+.intro .box-shadow { animation: shadow-land 1150ms 450ms both; }
+@keyframes box-fall {
+  0%   { transform: translateY(var(--fall)); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  58%  { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0, 0.3, 1); }
+  71%  { transform: translateY(calc(var(--fall) * 0.014)); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  83%  { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0, 0.3, 1); }
+  91%  { transform: translateY(calc(var(--fall) * 0.003)); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  100% { transform: translateY(0); }
+}
+@keyframes shadow-land {
+  0%, 30% { opacity: 0; }
+  58%     { opacity: 1; }
+  71%     { opacity: 0.8; }
+  83%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro .box-group, .intro .box-shadow { animation: none; }
+}
+
+/* once a folder is open nothing else moves: the background effect runs exactly
+   alongside the flight (800ms open / 300ms close), annotations are static */
+.scene { transition-duration: 800ms; }
+.scene.fast { transition-duration: 300ms; }
+.annot path, .stamp circle { animation: none; stroke-dashoffset: 0; }
+.stamp text { animation: none; }
+
+/* all white: the table edge, the open folder and the flying folder get black lines */
+.table-surface { border-top: var(--stroke) solid var(--ink); }
+.sheet { box-shadow: 0 0 0 var(--stroke) var(--ink); }
+
+/* the named tab stays on the folder while it flies and while it is open.
+   It overlaps the body by 2px so the folder's top line runs under it, as on the cards */
+.flight-tab, .fv-tab {
+  position: absolute; bottom: 100%; z-index: 70; /* ends exactly at the folder top: no stub below */
+  display: flex; align-items: center; justify-content: center;
+  background: var(--file-white);
+  /* outline on top and sides only, drawn outside like the folder body's outline */
+  border: var(--stroke) solid var(--ink); border-bottom: 0;
+  margin: 0 calc(-1 * var(--stroke)); box-sizing: content-box;
+  box-shadow: none; clip-path: none;
+}
+.tab-label {
+  position: absolute; inset: 0; display: flex; align-items: center; gap: 0.34em; white-space: nowrap;
+  font-family: var(--head); font-weight: 700; font-size: 22px; color: var(--ink);
+}
+@media (max-width: 639px) { .tab-label { font-size: 14px; } }
+
+/* seal the seam between tab and folder body: while the folder is scaled in flight,
+   sub-pixel rounding let a sliver of the body's top outline show as a grey hairline */
+.flight-tab::after, .fv-tab::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 4px;
+  background: var(--file-white);
+}
+
+/* the page heading stays for screen readers and focus, but is not shown */
+.sheet-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+/* text runs the full width of the folder (inside its margins) */
+.sheet-body { max-width: none; }
+/* with the heading hidden, text starts below the [ close ] button */
+.sheet-scroll { padding-top: 64px; }
+@media (max-width: 639px) { .sheet-scroll { padding-top: 56px; } }
+
+/* folders never scroll: content that doesn't fit continues on the next page */
+.sheet-scroll { overflow: hidden; }
+.fv-measure { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }
+.fv-measure .sheet { position: absolute; inset: auto; left: 0; top: 0; }
+
+/* paging: the body is one folder-sized column wide; overflow flows into further columns (pages) */
+.sheet-body { height: 100%; column-width: 100vw; column-count: 1; column-fill: auto; }
+.sheet-body > * { break-inside: avoid-column; }
+.sheet-body > .p { break-inside: auto; }
+.img-block, .img img { max-height: 40vh; }
+
+.box-logo { fill: var(--box-line); stroke: none; }
+
+/* contact details: label / link rows between thin rules */
+/* contact lines read as plain body copy: "Email: …" and "LinkedIn: …" on their own lines */
+.contacts { margin: 1em 0 0; }
+.contacts p { margin: 0; overflow-wrap: anywhere; }
+.contacts a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+/* references: who said it, under the quote */
+.cite { margin-top: 1.4em; font-size: 0.72em; line-height: 1.4; }
+.sheet-body .cite p { margin: 0; text-indent: 0; }
+.cite-name { font-weight: 400; }
+
+/* lid: rides down with the box, sits a beat, then lifts straight up and away off the top */
+.box-lid path { fill: var(--box); stroke: var(--box-line); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.intro .box-lid { animation: lid-off 1000ms 1850ms both; }
+@keyframes lid-off {
+  0%   { transform: translateY(0); animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1); }
+  30%  { transform: translateY(calc(var(--fall) * 0.08)); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4); }
+  100% { transform: translateY(var(--fall)); }
+}
+@media (prefers-reduced-motion: reduce) { .box-lid { display: none; } }
+
+/* the opened folder: the folder body at the back, pages inside it */
+.fv-folder { position: absolute; inset: 0; background: var(--file-white); box-shadow: 0 0 0 var(--stroke) var(--ink); }
+.fv-pages { position: absolute; }
+.fv-pages .sheet.behind .sheet-scroll { visibility: hidden; }
+.fv-pages .sheet.behind { box-shadow: 0 0 0 var(--stroke) var(--ink); }
+
+/* ───────── the opened folder: a back panel holding pages, and a cover that opens from the spine ───────── */
+.fv-back { position: absolute; }
+.fv-back .fv-tab { z-index: 3; }
+.fv-folder { z-index: 1; }
+.fv-pages { z-index: 2; }
+/* every page is a two-sided sheet that turns over the spine */
+.fv-pages .sheet {
+  background: none !important; box-shadow: none !important; overflow: visible;
+  transform-style: preserve-3d;
+  transition: transform 750ms cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+.fv-pages .sheet.behind .sheet-scroll { visibility: inherit; }
+.face {
+  position: absolute; inset: 0; overflow: hidden;
+  background: var(--file-white); box-shadow: 0 0 0 var(--stroke) var(--ink);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.fv-pages .controls { z-index: 2000; }
+/* the cover: same size as the back panel; above the waiting pages, below the turned ones */
+.fv-cover {
+  position: absolute; inset: 0; z-index: 2;
+  background: var(--file-white); box-shadow: 0 0 0 var(--stroke) var(--ink);
+  /* it swaps layers as it passes upright, so it covers the pages only while it is over them */
+  transition: transform 620ms cubic-bezier(0.5, 0, 0.2, 1), z-index 0s 310ms;
+}
+.fv-cover.open { z-index: 1; }
+.fv-back { transform-style: flat; }
+/* a folder that is simply there on a direct load shows open at once; after that it animates */
+.no-anim .fv-cover, .no-anim .fv-pages .sheet { transition: none; }
+.closing .fv-pages .sheet.turned { opacity: 0; transition: opacity 150ms linear; }
+@media (prefers-reduced-motion: reduce) { .fv-cover, .fv-pages .sheet { transition: none; } }
+
+/* one clean outline for the back panel; the cover never draws its spine edge (no doubled or broken line) */
+.fv-outline { position: absolute; inset: 0; z-index: 4; pointer-events: none; box-shadow: 0 0 0 var(--stroke) var(--ink); }
+.fv-back .fv-tab { z-index: 5; }
+.fv-cover { clip-path: inset(-3px -3px -3px 0); }
+.vertical .fv-cover { clip-path: inset(-3px -3px 0 -3px); }
+
+/* phones: the open folder's page is half the screen, so keep its margins tight
+   (just clear of [ close ] at the top and the pager at the bottom) */
+@media (max-width: 639px) {
+  .fv-pages .sheet-scroll, .fv-measure .sheet-scroll { padding: 24px 16px 52px; }
+  .fv-pages .sheet-body:has(.cite), .fv-measure .sheet-body:has(.cite) { line-height: 1.4; }
+}
+
+/* project stories: one section per page. Smaller body type so a section fits its page,
+   and each section's heading is the line a scanner reads first */
+.sheet-body { font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.45; }
+.sheet-body h3 {
+  font-weight: 700; font-size: 1em; line-height: inherit; letter-spacing: 0; text-transform: none;
+  margin: 0 0 0.8em; opacity: 1;
+}
+.sheet-body strong { font-weight: 700; }
+@media (max-width: 639px) { .sheet-body { font-size: 15px; } }
+
+/* project images: rows of figures, each as tall as the page allows, widths in proportion */
+.sheet-scroll { container-type: size; --fig-room: 200px; }
+@media (max-width: 639px) { .sheet-scroll { --fig-room: 136px; } }
+.figs {
+  display: flex; gap: 20px; margin: 0.4em 0 1em;
+  width: min(100%, calc((100cqh - var(--fig-room)) * var(--sum) + (var(--n) - 1) * 20px));
+}
+.fig { flex: none; min-width: 0; margin: 0; width: calc((100% - (var(--n) - 1) * 20px) * var(--ar) / var(--sum)); }
+.fig-media { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); box-shadow: 0 0 0 var(--stroke) var(--ink); background: #fff; }
+.fig .caption { font-size: 12px; margin-top: 0.7em; }
+.fig .lottie { overflow: hidden; }
+.fig .lottie svg { display: block; width: 100% !important; height: 100% !important; }
+
+/* ───────────── dark mode: foreground and background swap ───────────── */
+html.dark {
+  --bg: #0a0a0a; --box: #0a0a0a; --box-inside: #0a0a0a; --table: #0a0a0a;
+  --file-white: #0a0a0a; --paper-white: #1c1c1c;
+  --ink: #f5f5f5; --box-line: #f5f5f5;
+}
+.theme-toggle {
+  position: fixed; left: 24px; bottom: 18px; z-index: 300;
+  display: flex; gap: 0.5ch; align-items: baseline;
+  font-family: var(--type); font-size: 12px; color: var(--ink);
+}
+.theme-toggle button { background: none; border: 0; padding: 2px 0; cursor: pointer; opacity: 0.5; }
+.theme-toggle button.on { opacity: 1; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: var(--stroke); }
+.theme-toggle span { opacity: 0.5; }
+.hint { bottom: 44px; }
+@media (max-width: 639px) { .theme-toggle { left: 16px; bottom: 10px; } .hint { bottom: 40px; } }
+.sheet-body h3 { font-family: var(--head); font-weight: 700; }
+
+/* body copy: Martian Mono Regular, one size everywhere. Headings,
+   contact rows and reference names match it; only captions and buttons are smaller */
+.sheet-body, .sheet-body p, .sheet-body li, .contacts, .cite {
+  font-family: "Martian Mono", ui-monospace, Menlo, monospace; font-weight: 400;
+}
+.sheet-body { font-size: 14px !important; line-height: 1.85; }
+.contacts, .cite { font-size: 1em; }
+.sheet-body strong { font-weight: 700; }
+@media (max-width: 639px) { .sheet-body { font-size: 12px !important; } }
+.tab-name-right { margin-left: auto; }
+
+/* desktop pages: tighter margins so 18px text has room — just clear of [ close ] above
+   and the page buttons below */
+@media (min-width: 640px) {
+  .fv-pages .sheet-scroll, .fv-measure .sheet-scroll { padding: 32px 32px 64px; }
+}
+.sheet-body .cite-name { font-weight: 400; }
+
+
+/* body copy line height: one value everywhere, references included */
+.fv-pages .sheet-body, .fv-measure .sheet-body,
+.fv-pages .sheet-body:has(.cite), .fv-measure .sheet-body:has(.cite),
+.sheet-body .cite { line-height: 1.85; }
+
+/* in flight, the name keeps its own size while the folder grows (set per frame as --gx/--gy) */
+.tab-label > span { display: inline-block; transform: scale(var(--gx, 1), var(--gy, 1)); transform-origin: left center; }
+.tab-label > .tab-name-right { transform-origin: right center; }
+
+/* phones show one page: a turned page (and the opened cover) flips down past the
+   bottom edge and fades out on the way, so nothing piles up below the page */
+.vertical .fv-pages .sheet { transition: transform 750ms cubic-bezier(0.45, 0.05, 0.25, 1), opacity 260ms linear; }
+.vertical .fv-pages .sheet.turned { opacity: 0; transition: transform 750ms cubic-bezier(0.45, 0.05, 0.25, 1), opacity 260ms linear 380ms; }
+.vertical .fv-cover { transition: transform 620ms cubic-bezier(0.5, 0, 0.2, 1), z-index 0s 310ms, opacity 240ms linear; }
+.vertical .fv-cover.open { opacity: 0; transition: transform 620ms cubic-bezier(0.5, 0, 0.2, 1), z-index 0s 310ms, opacity 240ms linear 320ms; }
+.vertical.no-anim .fv-cover, .vertical.no-anim .fv-pages .sheet { transition: none; }
+
+/* the open (and flying) folder's tab stands on its right edge; the name reads top to bottom */
+.flight-tab, .fv-tab {
+  bottom: auto; left: 100%;
+  border: var(--stroke) solid var(--ink); border-left: 0;
+  margin: calc(-1 * var(--stroke)) 0;
+}
+.flight-tab { clip-path: inset(-3px -3px -3px 0); }
+.flight-tab::after, .fv-tab::after { left: -3px; right: auto; top: 0; bottom: 0; width: 4px; height: auto; }
+.tab-label { writing-mode: vertical-rl; }
+.tab-name-right { margin-left: 0; margin-inline-start: auto; }
+.tab-label > span { transform-origin: center top; }
+.tab-label > .tab-name-right { transform-origin: center bottom; }
+
+/* the X at the end of the open folder's tab closes it */
+.tab-close {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer;
+}
+.tab-close svg { display: block; }
+.tab-close:hover svg { transform: scale(1.15); }
+.tab-close:focus-visible { outline: var(--stroke) solid var(--ink); outline-offset: -6px; }
+
+/* pagination, prev / next and start over are set in the body font */
+.controls, .controls .tbtn, .pager, .pager * { font-family: "Martian Mono", ui-monospace, Menlo, monospace; }
+
+/* Light / Dark in the body font */
+.theme-toggle, .theme-toggle button, .hint { font-family: "Martian Mono", ui-monospace, Menlo, monospace; }
+
+/* headings on a page are set exactly like the folder's tab name: Nimbus Sans Condensed Bold
+   at the tab's size (--tab-fs, measured from the box) */
+.sheet-body h3 {
+  font-family: var(--head); font-weight: 700; font-size: var(--tab-fs, 22px); line-height: 1.15;
+  letter-spacing: 0; margin: 0 0 0.6em;
+}
+@media (max-width: 639px) { .sheet-body h3 { font-size: var(--tab-fs, 12px); } }
+
+/* images and animations sit straight on the page with transparent backgrounds; only
+   full-bleed screenshots (no transparency of their own) get the var(--stroke) outline */
+.fig-media { background: none; box-shadow: none; }
+.fig-media.framed { box-shadow: 0 0 0 var(--stroke) var(--ink); }
+
+/* phones: Light / Dark shows only while every folder is in the box */
+.theme-toggle { transition: opacity 200ms linear, visibility 0s; }
+@media (max-width: 639px) {
+  .folder-open .theme-toggle { opacity: 0; visibility: hidden; transition: opacity 150ms linear, visibility 0s 150ms; }
+}
+
+/* links in body copy */
+.sheet-body a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+/* About: the portrait sits small above the intro; figures with no caption show none */
+.fig.portrait { width: min(45%, 220px); }
+.fig .caption:empty { display: none; }
+
+/* never hyphenate addresses */
+.contacts p, .contacts a, .sheet-body a { hyphens: none; -webkit-hyphens: none; }
+
+/* copyright, to the left of Light / Dark */
+.theme-toggle { display: flex; align-items: center; gap: 20px; }
+.theme-toggle .modes { display: flex; align-items: center; gap: 6px; }
+.theme-toggle .copyright { font: inherit; opacity: 1; white-space: nowrap; }
+
+.table-surface { border-top: 0; }
+.table-edge { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+
+/* the seal covers the folder outline under the tab completely (it reaches 1.5px into the tab), so no sliver shows in flight */
+.flight-tab::after, .fv-tab::after { left: -3px; width: 6px; }
+
+/* no clipping on the flying tab: the seal must reach past its edge to cover the seam with the folder outline */
+.flight-tab { clip-path: none; }
+
+/* images that share a page with text: at most half the page (a third on phones), so both fit */
+.sheet-body > :not(.figs) ~ .figs {
+  width: min(100%, calc(var(--fig-share, 50cqh) * var(--sum) + (var(--n) - 1) * 20px));
+}
+@media (max-width: 639px) { .sheet-body { --fig-share: 34cqh; } }
+/* phones: captions under narrow images wrap within the image's width */
+@media (max-width: 639px) { .fig .caption { font-size: 10px; overflow-wrap: anywhere; hyphens: none; -webkit-hyphens: none; } }

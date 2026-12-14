@@ -1,0 +1,53 @@
+export type Compartment = "work" | "about" | "other";
+export type FileColor =
+  | "white"
+  | "pink"
+  | "orange"
+  | "yellow"
+  | "sage"
+  | "coral"
+  | "slate"
+  | "plum"
+  | "forest";
+
+export type Block =
+  | { kind: "p"; text: string }
+  | { kind: "h"; text: string }
+  | { kind: "list"; items: string[] }
+  | { kind: "image"; caption: string; tone: string }
+  /** real images or Lottie animations, side by side; `ar` is width ÷ height */
+  | { kind: "figures"; items: { caption: string; src: string; ar: number; opaque: boolean }[] }
+  | { kind: "copy-email" }
+  | { kind: "contacts" }
+  | { kind: "cite"; name: string; role: string };
+
+export type FileDoc = {
+  slug: string;
+  title: string;
+  label: string;
+  compartment: Compartment;
+  color: FileColor;
+  featured: boolean;
+  code?: string;
+  dates?: string;
+  annotate?: string;
+  email?: string;
+  /** LinkedIn profile path, e.g. "linkedin.com/in/name" */
+  linkedin?: string;
+  order: number;
+  /** projects only: "Project 1"… on the left of the tab, counted from the front of the box */
+  prefix?: string;
+  route: string;
+  pages: Block[][];
+  /** optional label per page, from `<!-- page: … -->` */
+  pageLabels: (string | null)[];
+};
+
+export const DARK_FILES: FileColor[] = ["slate", "plum", "forest"];
+export const isDark = (c: FileColor) => DARK_FILES.includes(c);
+
+export function routeFor(f: { compartment: Compartment; slug: string }) {
+  if (f.compartment === "work") return `/work/${f.slug}`;
+  if (f.compartment === "about") return "/about";
+  return `/${f.slug}`; // cv, contact
+}

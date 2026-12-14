@@ -1,0 +1,91 @@
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+import { Block, FileDoc, routeFor } from "./types";
+
+const DIR = path.join(process.cwd(), "content");
+
+/** whether an image fills its rectangle (a full-bleed screenshot) rather than having a
+    transparent background: JPEGs, and PNGs saved without an alpha channel. Animations are transparent. */
+function isOpaque(src: string): boolean {
+  if (src.endsWith(".json")) return false;
+  if (/\.jpe?g$/i.test(src)) return true;
+  try {
+    const png = fs.readFileSync(path.join(process.cwd(), "public", src));
+    const colorType = png[25]; // PNG IHDR: 4 = grey + alpha, 6 = colour + alpha
+    if (colorType === 4 || colorType === 6) return false;
+    // palette and plain PNGs are transparent only with a tRNS chunk (before the image data)
+    const idat = png.indexOf("IDAT");
+    const trns = png.indexOf("tRNS");
+    return !(trns > 0 && (idat < 0 || trns < idat));
+  } catch {
+    return false;
+  }
+}
+/** `<!-- page -->` starts a page; `<!-- page: Alanna on… TOPIC -->` also labels it. */
+const PAGE_BREAK = /^\s*<!--\s*page(?::\s*(.*?))?\s*-->\s*$/m;
+
+function parseBlocks(src: string): Block[] {
+  return src
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter(Boolean)
+    .map((b): Block => {
+      if (b === "{{copy-email}}") return { kind: "copy-email" };
+      if (b === "{{contacts}}") return { kind: "contacts" };
+      const cite = b.match(/^\{\{cite:\s*(.+?)\s*\|\s*(.+?)\s*\}\}$/);
+      if (cite) return { kind: "cite", name: cite[1], role: cite[2] };
+      // a block of real images (src from /public, ending #WxH) becomes one row of figures
+      const lines = b.split("\n");
+      const figs = lines.map((l) => l.match(/^!\[(.*)\]\((\/[^)#]+)#(\d+)x(\d+)\)$/));
+      if (figs.every(Boolean))
+        return { kind: "figures", items: figs.map((m) => ({ caption: m![1], src: m![2], ar: +m![3] / +m![4], opaque: isOpaque(m![2]) })) };
+      const img = b.match(/^!\[(.*)\]\((.*)\)$/);
+      if (img) return { kind: "image", caption: img[1], tone: img[2] };
+      if (b.startsWith("## ")) return { kind: "h", text: b.slice(3) };
+      if (b.split("\n").every((l) => l.startsWith("- ")))
+        return { kind: "list", items: b.split("\n").map((l) => l.slice(2)) };
+      return { kind: "p", text: b.replace(/\s*\n\s*/g, " ") };
+    });
+}
+
+function splitPages(content: string) {
+  const parts = content.split(PAGE_BREAK);
+  const raw: { label: string | null; src: string }[] = [{ label: null, src: parts[0] }];
+  for (let i = 1; i < parts.length; i += 2) raw.push({ label: parts[i] ?? null, src: parts[i + 1] ?? "" });
+  const pages = raw.filter((r) => r.src.trim());
+  return { pages: pages.map((r) => parseBlocks(r.src)), pageLabels: pages.map((r) => r.label) };
+}
+
+/** Every .mdx file in /content is one card. Adding a file re-lays-out the box. */
+export function loadFiles(): FileDoc[] {
+  return fs
+    .readdirSync(DIR)
+    .filter((f) => f.endsWith(".mdx"))
+    .map((f) => {
+      const { data, content } = matter(fs.readFileSync(path.join(DIR, f), "utf8"));
+      const doc = {
+        slug: data.slug ?? f.replace(/\.mdx$/, ""),
+        title: data.title,
+        label: data.label,
+        compartment: data.compartment,
+        color: data.color,
+        featured: !!data.featured,
+        code: data.code,
+        dates: data.dates,
+        annotate: data.annotate,
+        email: data.email,
+        linkedin: data.linkedin,
+        order: data.order ?? 99,
+        ...splitPages(content),
+      } as Omit<FileDoc, "route" | "prefix">;
+      return { ...doc, route: routeFor(doc) };
+    })
+    .sort((a, b) => a.order - b.order)
+    .map((f, i, all) => {
+      if (f.compartment !== "work") return f;
+      // projects are numbered from the front of the box (the highest order is at the front)
+      const n = all.filter((g) => g.compartment === "work" && g.order >= f.order).length;
+      return { ...f, prefix: `Project ${n}` };
+    });
+}
