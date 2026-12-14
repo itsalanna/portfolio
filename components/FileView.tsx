@@ -1,0 +1,571 @@
+"use client";
+
+import { motion, type Variants } from "framer-motion";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { seeded } from "@/lib/iso";
+import { Block, FileColor, FileDoc, isDark } from "@/lib/types";
+import { TabLabel } from "./TabLabel";
+
+export type Rect = { x: number; y: number; w: number; h: number };
+
+type Sheet = {
+  key: string;
+  color: FileColor;
+  label: string;
+  blocks: Block[];
+  annotate?: string;
+  stamp: string;
+  email?: string;
+  linkedin?: string;
+  /** type size (px) when a page is shrunk to fit */
+  fontSize?: number;
+  /** which column of the written page this sheet shows */
+  col?: number;
+};
+
+/** gap between columns: wider than the side margins so the next page never peeks in */
+const COL_GAP = 120;
+/** pages sit inside the folder: inset from its edges, with room for the stack to peek out */
+const STEP = 6; // offset of each page behind the front one
+/** how long a page takes to turn over, ms (matches the CSS transition) */
+const FLIP_MS = 750;
+/** delay between pages when starting over, ms */
+const START_OVER_GAP = 110;
+const pagesBox = (r: Rect) => {
+  const inset = r.w < 600 ? 10 : 18;
+  return { inset, w: r.w - inset * 2 - STEP * 2, h: r.h - inset * 2 - STEP * 2 };
+};
+/** smallest type a reference may shrink to, in px */
+const MIN_FIT = 13;
+// a phone page is half the screen, so a long quote needs smaller type to keep to one page
+const MIN_FIT_PHONE = 11;
+
+const LIGHT: FileColor[] = ["pink", "orange", "yellow", "sage", "coral"];
+const DARK: FileColor[] = ["slate", "plum", "forest"];
+
+/** A Lottie animation (a scrolling screen recording), loaded when shown, looping. */
+function Lottie({ src, label }: { src: string; label: string }) {
+  const el = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let live = true;
+    let anim: { destroy: () => void } | undefined;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    import("lottie-web/build/player/lottie_light").then(({ default: lottie }) => {
+      if (!live || !el.current) return;
+      anim = lottie.loadAnimation({ container: el.current, renderer: "svg", loop: true, autoplay: !still, path: src });
+    });
+    return () => {
+      live = false;
+      anim?.destroy();
+    };
+  }, [src]);
+  return <div ref={el} className="fig-media lottie" role="img" aria-label={label} />;
+}
+
+/** `**bold**` inside a paragraph or list item becomes <strong>: the lead-in a scanner reads first. */
+/** inline formatting: **bold** and [links](https://…), which open in a new tab */
+function rich(text: string) {
+  return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g).map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+    if (link)
+      return (
+        <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer">
+          {link[1]}
+        </a>
+      );
+    return part;
+  });
+}
+
+/** Build the stack of sheets for a file. */
+function sheetsFor(doc: FileDoc, all: FileDoc[]): Sheet[] {
+  const stamp = doc.title;
+  const rnd = seeded(doc.slug + "-pages");
+  let prev = doc.color;
+  return doc.pages.map((blocks, i) => {
+    let color = doc.color;
+    if (i > 0 && doc.color !== "white") {
+      // alternate light/dark so the fanned stack has rhythm, never repeating a neighbour
+      const pool = (isDark(prev) ? LIGHT : DARK).filter((c) => c !== prev);
+      color = pool[Math.floor(rnd() * pool.length)];
+    }
+    prev = color;
+    return {
+      key: `${doc.slug}-${i}`,
+      color,
+      label: doc.pageLabels[i] ?? (doc.pages.length > 1 ? `${doc.label} · ${i + 1}/${doc.pages.length}` : doc.label),
+      blocks,
+      annotate: i === 0 ? doc.annotate : undefined,
+      stamp,
+      email: doc.email,
+      linkedin: doc.linkedin,
+    };
+  });
+}
+
+const reveal: Variants = {
+  hidden: { opacity: 0, filter: "blur(10px)", y: 14 },
+  show: (i: number) => ({
+    opacity: 1,
+    filter: "blur(0px)",
+    y: 0,
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: i * 0.06 },
+  }),
+};
+
+function scribblePath(seed: string) {
+  const r = seeded(seed);
+  const pts: string[] = [];
+  const turns = 1.15;
+  const n = 40;
+  for (let i = 0; i <= n; i++) {
+    const a = -Math.PI * 0.8 + (i / n) * Math.PI * 2 * turns;
+    const wob = 1 + (r() - 0.5) * 0.12;
+    const x = 50 + Math.cos(a) * 48 * wob;
+    const y = 20 + Math.sin(a) * 18 * wob + (i / n) * 3;
+    pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
+  }
+  return "M" + pts.join("L");
+}
+
+function Annotated({ text, word, delay }: { text: string; word?: string; delay: number }) {
+  if (!word) return <>{text}</>;
+  const i = text.toLowerCase().indexOf(word.toLowerCase());
+  if (i < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, i)}
+      <em className="annot">
+        {text.slice(i, i + word.length)}
+        <svg viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true">
+          <path d={scribblePath(word)} pathLength={1} style={{ animationDelay: `${delay}ms` }} />
+        </svg>
+      </em>
+      {text.slice(i + word.length)}
+    </>
+  );
+}
+
+function Stamp({ text, delay }: { text: string; delay: number }) {
+  const id = useMemo(() => "stamp-" + text.replace(/\W+/g, "-").toLowerCase(), [text]);
+  return (
+    <svg className="stamp" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <path id={id} d="M60 60 m-42 0 a42 42 0 1 1 84 0 a42 42 0 1 1 -84 0" />
+      </defs>
+      <circle cx="60" cy="60" r="54" pathLength={1} style={{ animationDelay: `${delay}ms` }} />
+      <circle cx="60" cy="60" r="30" pathLength={1} style={{ animationDelay: `${delay + 120}ms` }} />
+      <text style={{ animationDelay: `${delay + 200}ms` }}>
+        <textPath href={`#${id}`}>{(text + " · ").repeat(3).toUpperCase()}</textPath>
+      </text>
+    </svg>
+  );
+}
+
+function CopyEmail({ email }: { email: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <span className="copy-wrap">
+      <a className="tbtn" href={`mailto:${email}`}>
+        {email}
+      </a>{" "}
+      <button
+        className="tbtn swap"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(email);
+          } catch {}
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1800);
+        }}
+        aria-live="polite"
+      >
+        <span className={copied ? "out" : "in"}>[ copy email ]</span>
+        <span className={copied ? "in" : "out"} aria-hidden={!copied}>
+          [ copied ✓ ]
+        </span>
+      </button>
+    </span>
+  );
+}
+
+function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolean; labelId?: string; measure?: boolean }) {
+  let i = 0;
+  const n = s.blocks.length + 1;
+  const drawDelay = n * 60 + 700 + 150;
+  const M = animate ? motion.div : "div";
+  const mp = (idx: number) =>
+    animate ? { variants: reveal, initial: "hidden", animate: "show", custom: idx } : {};
+  return (
+    <>
+      <M className="sheet-label" {...mp(i++)}>
+        <h2 id={labelId} tabIndex={-1}>
+          {s.label}
+        </h2>
+      </M>
+      <div
+        className="sheet-body"
+        lang="en"
+        style={{ fontSize: s.fontSize, columnGap: COL_GAP, transform: s.col ? `translateX(calc(${-s.col} * (100% + ${COL_GAP}px)))` : undefined }}
+      >
+        {s.blocks.map((b, bi) => {
+          const props = mp(i++);
+          switch (b.kind) {
+            case "p":
+              return (
+                <M key={bi} className="p" {...props}>
+                  <p>{rich(b.text)}</p>
+                </M>
+              );
+            case "h":
+              return (
+                <M key={bi} {...props}>
+                  <h3>{b.text}</h3>
+                </M>
+              );
+            case "list":
+              return (
+                <M key={bi} {...props}>
+                  <ul>
+                    {b.items.map((it) => (
+                      <li key={it}>{rich(it)}</li>
+                    ))}
+                  </ul>
+                </M>
+              );
+            case "image":
+              return (
+                <M key={bi} className="img" {...props}>
+                  {b.tone.startsWith("/") ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={b.tone} alt={b.caption} />
+                  ) : (
+                    <div className="img-block" style={{ background: `var(--file-${b.tone})` }} role="img" aria-label={b.caption} />
+                  )}
+                  <span className="caption">{b.caption}</span>
+                </M>
+              );
+            case "figures": {
+              const sum = b.items.reduce((t, f) => t + f.ar, 0);
+              return (
+                <M key={bi} className="figs" style={{ "--sum": sum, "--n": b.items.length } as React.CSSProperties} {...props}>
+                  {b.items.map((f) => (
+                    <figure key={f.src} className={`fig ${f.src.startsWith("/about/") ? "portrait" : ""}`} style={{ "--ar": f.ar } as React.CSSProperties}>
+                      {measure ? (
+                        <div className="fig-media" />
+                      ) : f.src.endsWith(".json") ? (
+                        <Lottie src={f.src} label={f.caption} />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className={`fig-media ${f.opaque ? "framed" : ""}`} src={f.src} alt={f.caption} loading="lazy" />
+                      )}
+                      <figcaption className="caption">{f.caption}</figcaption>
+                    </figure>
+                  ))}
+                </M>
+              );
+            }
+            case "cite":
+              return (
+                <M key={bi} className="cite" {...props}>
+                  <p className="cite-name">{b.name}</p>
+                  <p className="cite-role">{b.role}</p>
+                </M>
+              );
+            case "contacts":
+              return (
+                <M key={bi} {...props}>
+                  <div className="contacts">
+                    {s.email && (
+                      <p>
+                        Email: <a href={`mailto:${s.email}`}>{s.email}</a>
+                      </p>
+                    )}
+                    {s.linkedin && (
+                      <p>
+                        LinkedIn:{" "}
+                        <a href={`https://www.${s.linkedin}`} target="_blank" rel="noopener noreferrer">
+                          {s.linkedin}
+                        </a>
+                      </p>
+                    )}
+                  </div>
+                </M>
+              );
+            case "copy-email":
+              return (
+                <M key={bi} {...props}>
+                  <CopyEmail email={s.email ?? "hello@example.com"} />
+                </M>
+              );
+          }
+        })}
+      </div>
+    </>
+  );
+}
+
+const firstPara = (blocks: Block[]) => blocks.findIndex((b) => b.kind === "p" && true);
+
+export function FileView({
+  doc,
+  all,
+  rect,
+  spread,
+  vertical,
+  revealed,
+  closing,
+  instant,
+  tab,
+  onClose,
+}: {
+  doc: FileDoc;
+  all: FileDoc[];
+  /** the folder's back panel: where it lands, with its tab and pages */
+  rect: Rect;
+  /** both panels once the cover is open */
+  spread: Rect;
+  /** phones: the folder opens top-to-bottom instead of side to side */
+  vertical: boolean;
+  revealed: boolean;
+  closing: false | "fade" | "gone";
+  instant: boolean;
+  tab: { left: number; width: number; height: number; px: number; text?: number } | null;
+  onClose: () => void;
+}) {
+  // pages as written; each is then split wherever its content would run past the page
+  const written = useMemo(() => sheetsFor(doc, all), [doc, all]);
+  const box = pagesBox(rect);
+  const measurer = useRef<HTMLDivElement>(null);
+  const [cuts, setCuts] = useState<number[] | null>(null);
+  const [fit, setFit] = useState<(number | undefined)[]>([]);
+  const [fontsTick, setFontsTick] = useState(0);
+  useEffect(() => {
+    let live = true;
+    document.fonts?.ready.then(() => live && setFontsTick((n) => n + 1));
+    return () => {
+      live = false;
+    };
+  }, []);
+  // each written page is laid out in columns exactly one page wide: every column is a page
+  useLayoutEffect(() => {
+    const m = measurer.current;
+    if (!m) return;
+    const sizes: (number | undefined)[] = [];
+    const next = written.map((_, si) => {
+      const body = m.children[si]?.querySelector<HTMLElement>(".sheet-body");
+      if (!body) return 1;
+      // body copy is one size everywhere: a page that runs long continues on the next page
+      const step = body.clientWidth + COL_GAP;
+      return Math.max(1, Math.round((body.scrollWidth + COL_GAP) / step));
+    });
+    setCuts((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    setFit((prev) => (JSON.stringify(prev) === JSON.stringify(sizes) ? prev : sizes));
+  }, [written, box.w, box.h, fontsTick, vertical]);
+  const sheets = useMemo(() => {
+    if (!cuts) return written;
+    return written.flatMap((w, si) =>
+      Array.from({ length: cuts[si] ?? 1 }, (_, col) => ({ ...w, key: `${w.key}-${col}`, col, fontSize: fit[si] }))
+    );
+  }, [written, cuts, fit]);
+
+  /** how many pages have been turned over to the other side of the folder */
+  const [turned, setTurned] = useState(0);
+  /** the page that is mid-flip, drawn above everything until it lands */
+  const [moving, setMoving] = useState<number[]>([]);
+  const [coverOpen, setCoverOpen] = useState(false);
+  // on a direct load the folder appears already open; animation is switched on just after
+  const [armed, setArmed] = useState(!instant);
+  useEffect(() => {
+    if (armed || !coverOpen) return;
+    const t = setTimeout(() => setArmed(true), 50);
+    return () => clearTimeout(t);
+  }, [armed, coverOpen]);
+  const root = useRef<HTMLDivElement>(null);
+  const labelId = `file-label-${doc.slug}`;
+  const n = sheets.length;
+
+  useEffect(() => setTurned(0), [sheets]);
+
+  // the cover opens from the spine once the folder has landed, and shuts again on close
+  useEffect(() => {
+    if (closing) return setCoverOpen(false);
+    if (!revealed) return;
+    const t = setTimeout(() => setCoverOpen(true), instant ? 0 : 60);
+    return () => clearTimeout(t);
+  }, [revealed, closing, instant]);
+
+  // focus the page heading (hidden, for screen readers) when revealed or turned
+  useEffect(() => {
+    if (revealed) root.current?.querySelector<HTMLElement>(`#${CSS.escape(labelId)}`)?.focus({ preventScroll: true });
+  }, [revealed, labelId, turned]);
+
+  /** turn one page; it is drawn above everything while it travels */
+  const turn = useCallback((idx: number, to: number) => {
+    setMoving((m) => [...m, idx]);
+    setTurned(to);
+    setTimeout(() => setMoving((m) => m.filter((x) => x !== idx)), FLIP_MS);
+  }, []);
+  const flip = useCallback(
+    (dir: "next" | "prev") => {
+      if (moving.length) return;
+      if (dir === "next" && turned >= n - 1) return;
+      if (dir === "prev" && turned <= 0) return;
+      if (dir === "next") turn(turned, turned + 1);
+      else turn(turned - 1, turned - 1);
+    },
+    [moving.length, turned, n, turn]
+  );
+  /** from the last page: flip every page back, one after another, to the first */
+  const startOver = useCallback(() => {
+    if (moving.length || turned === 0) return;
+    for (let k = turned - 1; k >= 0; k--) {
+      setTimeout(() => turn(k, k), (turned - 1 - k) * START_OVER_GAP);
+    }
+  }, [moving.length, turned, turn]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowRight" || e.key === "ArrowDown") flip("next");
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") flip("prev");
+      else if (e.key === "Tab" && root.current) {
+        const f = Array.from(root.current.querySelectorAll<HTMLElement>(".front a, .front button, .controls button, h2[tabindex]"));
+        if (!f.length) return;
+        const first = f[0];
+        const last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        } else if (!root.current.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, flip]);
+
+  // geometry, in the spread's own coordinates
+  const back = { x: rect.x - spread.x, y: rect.y - spread.y }; // the back panel
+  const rot = vertical ? "rotateX" : "rotateY";
+  const over = vertical ? -180 : -180; // turned over the spine, toward the viewer
+  // pages turn about the spine: the back panel's left edge (desktop) or bottom edge (phones)
+  const pageOrigin = vertical ? `50% ${rect.h - box.inset}px` : `${-box.inset}px 50%`;
+  const coverOrigin = vertical ? "50% 100%" : "0% 50%";
+  const pageTransform = (i: number) => {
+    const isTurned = i < turned;
+    const depth = Math.min(isTurned ? turned - 1 - i : i - turned, 2); // a small stack, up to 3 deep
+    const dx = isTurned && !vertical ? -depth * STEP : depth * STEP;
+    const dy = depth * STEP;
+    return `translate(${dx}px, ${dy}px) perspective(2200px) ${rot}(${isTurned ? over : 0}deg)`;
+  };
+
+  return (
+    <div
+      ref={root}
+      className={`fileview ${revealed ? "revealed" : ""} ${closing ? `closing ${closing}` : ""} ${instant ? "instant" : ""} ${vertical ? "vertical" : ""} ${armed ? "" : "no-anim"}`}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={labelId}
+      style={tab?.text ? ({ "--tab-fs": `${tab.text}px` } as React.CSSProperties) : undefined}
+    >
+      <div className="fv-backdrop" onClick={onClose} />
+      {/* invisible copy of every written page at the page's size, measured to split pages that overflow */}
+      <div ref={measurer} className="fv-measure" style={{ width: box.w, height: box.h }} aria-hidden="true">
+        {written.map((w) => (
+          <div key={w.key} className={`sheet light on-${w.color}`} style={{ width: box.w, height: box.h }}>
+            <div className="sheet-scroll">
+              <SheetBody s={w} animate={false} measure />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="fv-stack" style={{ left: spread.x, top: spread.y, width: spread.w, height: spread.h }}>
+        {/* the folder's back: its tab, and the pages it holds */}
+        <div className="fv-back" style={{ left: back.x, top: back.y, width: rect.w, height: rect.h }}>
+          {tab && (
+            <div
+              className="fv-tab"
+              style={{ top: `${tab.left * 100}%`, height: `${tab.width * 100}%`, width: tab.height * rect.w }}
+            >
+              <TabLabel prefix={doc.prefix} text={doc.label} width={tab.px} base={tab.text} endRoom={tab.height * rect.w + 8} />
+              {/* the X at the end of the tab closes the folder */}
+              <button className="tab-close" onClick={onClose} aria-label="Close file" style={{ height: tab.height * rect.w }}>
+                {/* as tall as the name's capitals */}
+                <svg viewBox="0 0 10 10" width={(tab.text ?? 22) * 0.72} height={(tab.text ?? 22) * 0.72} aria-hidden="true">
+                  <path d="M0 0 L10 10 M10 0 L0 10" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" fill="none" />
+                </svg>
+              </button>
+            </div>
+          )}
+          <div className="fv-folder" aria-hidden="true" />
+          <div className="fv-pages" style={{ left: box.inset, top: box.inset, width: box.w, height: box.h }}>
+            {sheets.map((s, i) => {
+              const isFront = i === turned;
+              const isTurned = i < turned;
+              return (
+                <section
+                  key={s.key}
+                  className={`sheet ${isFront ? "front" : "behind"} ${isTurned ? "turned" : ""} light on-${s.color}`}
+                  style={{
+                    transform: pageTransform(i),
+                    transformOrigin: pageOrigin,
+                    // pages waiting on the right stack under the front one; turned pages stack
+                    // on the other side, newest on top; the page in flight is above everything
+                    zIndex: moving.includes(i) ? 1000 - i : isTurned ? 500 + i : 100 - (i - turned),
+                  }}
+                  aria-hidden={!isFront}
+                  inert={!isFront}
+                >
+                  <div className="face face-front">
+                    <div className="sheet-scroll">
+                      <SheetBody s={s} animate={false} labelId={isFront ? labelId : undefined} />
+                    </div>
+                  </div>
+                  <div className="face face-back" style={{ transform: `${rot}(180deg)` }} />
+                </section>
+              );
+            })}
+            <div className="controls light on-white">
+              {n > 1 && (
+                <div className="pager">
+                  {turned > 0 && (
+                    <button className="tbtn" onClick={() => flip("prev")} aria-label="Previous page">
+                      [ {vertical ? "↑" : "←"} prev ]
+                    </button>
+                  )}
+                  <span className="count">
+                    {turned + 1}/{n}
+                  </span>
+                  {turned < n - 1 ? (
+                    <button className="tbtn" onClick={() => flip("next")} aria-label="Next page">
+                      [ next {vertical ? "↓" : "→"} ]
+                    </button>
+                  ) : (
+                    <button className="tbtn" onClick={startOver} aria-label="Start over from the first page">
+                      [ start over ↺ ]
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+          {/* the front cover: closed over the pages when the folder lands, then swung open from the spine */}
+          <div
+            className={`fv-cover ${coverOpen ? "open" : ""}`}
+            style={{ transformOrigin: coverOrigin, transform: `perspective(2200px) ${rot}(${coverOpen ? over : 0}deg)` }}
+            aria-hidden="true"
+          />
+          {/* the back panel's outline, drawn once above the cover so the spine is a single clean line */}
+          <div className="fv-outline" aria-hidden="true" />
+        </div>
+      </div>
+    </div>
+  );
+}
