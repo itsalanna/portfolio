@@ -57,7 +57,8 @@ function parseBlocks(src: string): Block[] {
       // "- item"; "  - item" is a sub-item, kept with its indent so the page can nest it
       if (b.split("\n").every((l) => /^(  )?- /.test(l)))
         return { kind: "list", items: b.split("\n").map((l) => (l.startsWith("- ") ? l.slice(2) : "  " + l.slice(4))) };
-      return { kind: "p", text: b.replace(/\s*\n\s*/g, " ") };
+      // a line ending in "\\" breaks there; other line breaks are just wrapping
+      return { kind: "p", text: b.split(/\\\n/).map((l) => l.trim().replace(/\s*\n\s*/g, " ")).join("\n") };
     });
 }
 

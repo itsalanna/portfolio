@@ -621,15 +621,17 @@ html.dark {
 .flight-page { position: absolute; inset: 0; pointer-events: none; }
 .flight-page .sheet { transition: none !important; }
 
-/* the cursor is the site's icon (public/cursor, made from app/icon.svg): a little larger over
-   anything clickable. image-set gives sharp screens the 2x file where the browser supports it */
-:root { --cur: url("/cursor/light-32.png") 16 16, auto; --cur-on: url("/cursor/light-40.png") 20 20, pointer; }
-:root.dark { --cur: url("/cursor/dark-32.png") 16 16, auto; --cur-on: url("/cursor/dark-40.png") 20 20, pointer; }
+/* the cursor is the site's icon (public/cursor, made from app/icon.svg), one size everywhere. image-set gives sharp screens the 2x file where the browser supports it */
+:root { --cur: url("/cursor/light-32.png") 16 16, auto; }
+:root.dark { --cur: url("/cursor/dark-32.png") 16 16, auto; }
 @supports (cursor: image-set(url("/cursor/light-32.png") 1x) 16 16, auto) {
-:root { --cur: image-set(url("/cursor/light-32.png") 1x, url("/cursor/light-32@2x.png") 2x) 16 16, auto; --cur-on: image-set(url("/cursor/light-40.png") 1x, url("/cursor/light-40@2x.png") 2x) 20 20, pointer; }
-:root.dark { --cur: image-set(url("/cursor/dark-32.png") 1x, url("/cursor/dark-32@2x.png") 2x) 16 16, auto; --cur-on: image-set(url("/cursor/dark-40.png") 1x, url("/cursor/dark-40@2x.png") 2x) 20 20, pointer; }
+:root { --cur: image-set(url("/cursor/light-32.png") 1x, url("/cursor/light-32@2x.png") 2x) 16 16, auto; }
+:root.dark { --cur: image-set(url("/cursor/dark-32.png") 1x, url("/cursor/dark-32@2x.png") 2x) 16 16, auto; }
 }
 html, body, body * { cursor: var(--cur); }
-a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur-on) !important; }
+a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !important; }
 .sheet-body li.sub { margin-left: 2ch; }
 .sheet-body h3 a { text-decoration-thickness: 1.5px; text-underline-offset: 0.14em; }
+
+/* line breaks written in the content ("\\" at a line end) */
+.sheet-body p { white-space: pre-line; }
