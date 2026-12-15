@@ -54,8 +54,9 @@ function parseBlocks(src: string): Block[] {
       const img = b.match(/^!\[(.*)\]\((.*)\)$/);
       if (img) return { kind: "image", caption: img[1], tone: img[2] };
       if (b.startsWith("## ")) return { kind: "h", text: b.slice(3) };
-      if (b.split("\n").every((l) => l.startsWith("- ")))
-        return { kind: "list", items: b.split("\n").map((l) => l.slice(2)) };
+      // "- item"; "  - item" is a sub-item, kept with its indent so the page can nest it
+      if (b.split("\n").every((l) => /^(  )?- /.test(l)))
+        return { kind: "list", items: b.split("\n").map((l) => (l.startsWith("- ") ? l.slice(2) : "  " + l.slice(4))) };
       return { kind: "p", text: b.replace(/\s*\n\s*/g, " ") };
     });
 }

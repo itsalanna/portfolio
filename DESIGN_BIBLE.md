@@ -376,3 +376,7 @@ Phones: the box turns less (12° instead of 22.5°) and fills the screen width, 
 ### Revision: phone box size, copy, footer
 
 Phones: the box is sized by its front face (the ALANNA wordmark fills the width) and its right side runs off screen; folders stand 22 units in from the walls so their edges don't sit on the rim. Tab names are 18.7px closed and open. The table edge is an SVG line like the box, so all lines match. "pull a file" is gone; "© Alanna Garrigan 2026" sits left of Light / Dark. Project copy was cut by about a third, and each heading names its part of the story and its takeaway (Opportunity, Research, Findings, Decisions, Outcome). Dental AI's heading is "Coming Soon".
+
+### Revision: phone opening, cursor, Resume
+
+Phones have no cover flip: the flying folder carries its current page, which fades in on the way out of the box and out on the way back. The cursor is the site's icon (PNGs in `public/cursor`, made from `app/icon.svg`), white in dark mode and larger over anything clickable. Resume sits between About & Contact and References; its wording comes from the previous site. Headings can hold links, and "  - " makes a sub-bullet.

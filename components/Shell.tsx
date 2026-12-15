@@ -2,7 +2,7 @@
 
 import { animate } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { buildScene } from "@/lib/iso";
 import type { FileDoc } from "@/lib/types";
 import { FileBox } from "./FileBox";
@@ -275,6 +275,24 @@ export default function Shell({ files }: { files: FileDoc[] }) {
     document.documentElement.classList.toggle("folder-open", phase !== "closed");
   }, [phase]);
 
+  /** phones: the page travels with the folder. Copies the laid-out pages of the (hidden) open
+      folder onto the flying one; fly() fades them in on the way out of the box, out on the way back. */
+  const flightPage = useRef<HTMLDivElement>(null);
+  const carryPage = useCallback(() => {
+    const holder = flightPage.current;
+    const view = document.querySelector<HTMLElement>(".fileview");
+    const pages = view?.querySelector<HTMLElement>(".fv-pages");
+    if (!holder || !view || !pages) return;
+    const copy = pages.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll("[id]").forEach((e) => !e.closest("svg") && e.removeAttribute("id"));
+    holder.style.setProperty("--tab-fs", view.style.getPropertyValue("--tab-fs"));
+    holder.replaceChildren(copy);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (flight && phase === "flying-out") carryPage();
+  }, [flight, phase, carryPage]);
+
   const fly = useCallback(
     (from: DOMMatrix, to: DOMMatrix, duration: number, dir: "in" | "out") =>
       new Promise<void>((res) => {
@@ -292,6 +310,11 @@ export default function Shell({ files }: { files: FileDoc[] }) {
             const g = counter(mt);
             el.style.setProperty("--gx", String(g.gx));
             el.style.setProperty("--gy", String(g.gy));
+            const page = flightPage.current;
+            if (page) {
+              const p = dir === "in" ? t : 1 - t;
+              page.style.opacity = String(Math.min(1, Math.max(0, (p - 0.05) / 0.4)));
+            }
             // the tab eases between its height in the box and its height when open
             const tab = flightTab.current;
             if (tab) {
@@ -350,6 +373,7 @@ export default function Shell({ files }: { files: FileDoc[] }) {
         setReceded(true);
         setPhase("flying-in");
         await wait(16);
+        if (layout.vertical) carryPage();
         if (from) await fly(from, to, 0.8, "in");
         setPhase("open");
         setFlight(null);
@@ -380,7 +404,7 @@ export default function Shell({ files }: { files: FileDoc[] }) {
           navBtns.current.get(slug)?.focus({ preventScroll: true });
           return;
         }
-        await wait(640); // the cover closes over the pages first
+        if (!layout.vertical) await wait(640); // the cover closes over the pages first
         const to = cardMatrix(slug);
         const from = new DOMMatrix().translate(rect.x, rect.y);
         setFlight({ color: doc.color, w: rect.w, h: rect.h, from: mstr(from), g: counter(from), tab: tabFor(slug), label: doc.label, prefix: doc.prefix });
@@ -398,7 +422,7 @@ export default function Shell({ files }: { files: FileDoc[] }) {
         navBtns.current.get(slug)?.focus({ preventScroll: true });
       })();
     }
-  }, [target, phase, vp, fit, doc, reduced, instant, cardMatrix, fly, rect.x, rect.y, rect.w, rect.h]);
+  }, [target, phase, vp, fit, doc, reduced, instant, cardMatrix, fly, carryPage, layout.vertical, rect.x, rect.y, rect.w, rect.h]);
 
   const open = useCallback(
     (slug: string) => {
@@ -527,6 +551,9 @@ noTrans ? "no-trans" : ""
           style={{ width: flight.w, height: flight.h, background: `var(--file-${flight.color})`, transform: flight.from, "--gx": flight.g.gx, "--gy": flight.g.gy } as React.CSSProperties}
           aria-hidden="true"
         >
+          {layout.vertical && (
+            <div ref={flightPage} className="flight-page vertical" style={{ opacity: phase === "flying-out" ? 1 : 0 }} />
+          )}
           {flight.tab && (
             <div
               ref={flightTab}

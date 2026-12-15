@@ -221,7 +221,7 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
             case "h":
               return (
                 <M key={bi} {...props}>
-                  <h3>{b.text}</h3>
+                  <h3>{rich(b.text)}</h3>
                 </M>
               );
             case "list":
@@ -229,7 +229,7 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
                 <M key={bi} {...props}>
                   <ul>
                     {b.items.map((it) => (
-                      <li key={it}>{rich(it)}</li>
+                      <li key={it} className={it.startsWith("  ") ? "sub" : undefined}>{rich(it.trim())}</li>
                     ))}
                   </ul>
                 </M>
@@ -557,11 +557,14 @@ export function FileView({
             </div>
           </div>
           {/* the front cover: closed over the pages when the folder lands, then swung open from the spine */}
-          <div
-            className={`fv-cover ${coverOpen ? "open" : ""}`}
-            style={{ transformOrigin: coverOrigin, transform: `perspective(2200px) ${rot}(${coverOpen ? over : 0}deg)` }}
-            aria-hidden="true"
-          />
+          {/* phones show one panel, so there is nothing to swing open: the folder lands with its page showing */}
+          {!vertical && (
+            <div
+              className={`fv-cover ${coverOpen ? "open" : ""}`}
+              style={{ transformOrigin: coverOrigin, transform: `perspective(2200px) ${rot}(${coverOpen ? over : 0}deg)` }}
+              aria-hidden="true"
+            />
+          )}
           {/* the back panel's outline, drawn once above the cover so the spine is a single clean line */}
           <div className="fv-outline" aria-hidden="true" />
         </div>
