@@ -386,3 +386,5 @@ Linked titles (Resume companies) carry a small up-right arrow and underline only
 About: the portrait fills whatever height the text leaves (`{{fill}}`), left-aligned; with no page buttons the page uses equal top and bottom margins. Resume lists use solid bullets, open for indented points; other folders keep the dash.
 
 Desktop pages are double-sided: page 1 alone, then spreads (2–3, 4–5 …), counted that way in the pager. Phones stay one page at a time.
+
+Light / Dark is two flowers (white and black) instead of words, with a line under the one in use.

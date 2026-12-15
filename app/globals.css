@@ -666,3 +666,23 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
   border: 1.25px solid currentColor; background: currentColor;
 }
 .sheet-body.bullets li.sub::before { background: none; }
+
+/* Light / Dark as two flowers: a white one and a black one; a line marks the one in use */
+.theme-toggle .modes { gap: 4px; }
+.theme-toggle button, .theme-toggle button.on { position: relative; padding: 6px 4px; opacity: 1; text-decoration: none; line-height: 0; }
+.flower { display: block; width: 24px; height: 24px; overflow: visible; }
+.mode-light .flower-ground, .mode-dark .flower-lines { fill: #fff; }
+.mode-light .flower-lines, .mode-dark .flower-ground { fill: #0a0a0a; }
+.theme-toggle button::after {
+  content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: var(--stroke);
+  background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 200ms var(--ease-out);
+}
+.theme-toggle button.on::after, .theme-toggle button:hover::after { transform: scaleX(1); }
+@media (max-width: 639px) { .theme-toggle button, .theme-toggle button.on { padding: 8px 6px; } .theme-toggle button::after { left: 6px; right: 6px; bottom: 2px; } }
+/* desktop: the footer sits in the strip under an open folder, clear of its bottom edge */
+@media (min-width: 640px) {
+  .theme-toggle { bottom: 5px; }
+  .flower { width: 20px; height: 20px; }
+  .theme-toggle button, .theme-toggle button.on { padding: 2px 4px 5px; }
+  .theme-toggle .copyright { margin-top: -3px; }
+}
