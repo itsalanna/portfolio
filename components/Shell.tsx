@@ -287,6 +287,9 @@ export default function Shell({ files }: { files: FileDoc[] }) {
     copy.querySelectorAll("[id]").forEach((e) => !e.closest("svg") && e.removeAttribute("id"));
     holder.style.setProperty("--tab-fs", view.style.getPropertyValue("--tab-fs"));
     holder.replaceChildren(copy);
+    // a copy starts unscrolled: put any scrolled mockup back where it was
+    const views = pages.querySelectorAll(".phone-view");
+    copy.querySelectorAll(".phone-view").forEach((e, i) => (e.scrollTop = views[i].scrollTop));
   }, []);
 
   useLayoutEffect(() => {

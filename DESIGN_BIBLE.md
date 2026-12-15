@@ -390,3 +390,5 @@ Desktop pages are double-sided: page 1 alone, then spreads (2–3, 4–5 …), c
 Light / Dark is text: the one in use is full strength, the other grey, no underline. The flower sits between the name and the year in the copyright line.
 
 The last page of Menu Redesign holds a phone the visitor scrolls (`components/StorePhone.tsx`): status bar and buttons stay fixed, the tabs stick beneath them. It never scrolls by itself.
+
+Framed mockups never play by themselves: visitors scroll them (`components/ScrollMock.tsx`, measurements per mockup), with header and navigation fixed. A mockup needs a full-length screen to scroll; those with only one screenful stay still images.

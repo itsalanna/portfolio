@@ -15,7 +15,7 @@ export type Block =
   | { kind: "h"; text: string }
   | { kind: "list"; items: string[] }
   | { kind: "image"; caption: string; tone: string }
-  /** real images or Lottie animations, side by side; `ar` is width ÷ height */
+  /** real images or scrollable mockups, side by side; `ar` is width ÷ height */
   | { kind: "figures"; fill?: boolean; items: { caption: string; src: string; ar: number; opaque: boolean; hideCaption?: boolean; scroll?: boolean }[] }
   | { kind: "copy-email" }
   | { kind: "contacts" }

@@ -6,9 +6,8 @@ import { Block, FileDoc, routeFor } from "./types";
 const DIR = path.join(process.cwd(), "content");
 
 /** whether an image fills its rectangle (a full-bleed screenshot) rather than having a
-    transparent background: JPEGs, and PNGs saved without an alpha channel. Animations are transparent. */
+    transparent background: JPEGs, and PNGs saved without an alpha channel. */
 function isOpaque(src: string): boolean {
-  if (src.endsWith(".json")) return false;
   if (/\.jpe?g$/i.test(src)) return true;
   try {
     const png = fs.readFileSync(path.join(process.cwd(), "public", src));
@@ -38,7 +37,7 @@ function parseBlocks(src: string): Block[] {
       // a block of real images (src from /public, ending #WxH) becomes one row of figures
       // "{{fill}}" on the line before the images: they grow to fill the page, centred.
       // "![_Caption](…)": the caption is not shown (it stays as the image's alt text).
-      // "(/src#WxH scroll)": the store-details phone the visitor scrolls (components/StorePhone).
+      // "(/src#WxH scroll)": a framed screen the visitor scrolls (ScrollMock, StorePhone).
       let lines = b.split("\n");
       const fill = lines[0].trim() === "{{fill}}";
       if (fill) lines = lines.slice(1);

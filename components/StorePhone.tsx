@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef } from "react";
+import { keepScrollKeys } from "./ScrollMock";
 
 const SRC = "/projects/weedmaps-menu/store-details";
-const SCROLL_KEYS = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "];
 
 /** The redesigned store details in a phone the visitor scrolls. The status bar and buttons stay
     put (their ground darkens as the photo leaves), and the tabs stick beneath them. */
@@ -22,8 +22,7 @@ export default function StorePhone({ label }: { label: string }) {
             const px = (el.scrollTop / el.clientWidth) * 414; // in the screenshot's own pixels
             bar.current?.setAttribute("opacity", String(Math.min(1, Math.max(0, (px - 10) / 70))));
           }}
-          // while the phone has focus these keys scroll it, rather than turning the folder's pages
-          onKeyDown={(e) => SCROLL_KEYS.includes(e.key) && e.stopPropagation()}
+          onKeyDown={keepScrollKeys}
         >
           {/* eslint-disable @next/next/no-img-element */}
           <img src={`${SRC}-top.png`} width={414} height={494} alt="" draggable={false} />

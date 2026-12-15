@@ -468,8 +468,6 @@ button { font: inherit; color: inherit; }
 .fig { flex: none; min-width: 0; margin: 0; width: calc((100% - (var(--n) - 1) * 20px) * var(--ar) / var(--sum)); }
 .fig-media { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); box-shadow: 0 0 0 var(--stroke) var(--ink); background: #fff; }
 .fig .caption { font-size: 12px; margin-top: 0.7em; }
-.fig .lottie { overflow: hidden; }
-.fig .lottie svg { display: block; width: 100% !important; height: 100% !important; }
 
 /* ───────────── dark mode: foreground and background swap ───────────── */
 html.dark {
@@ -697,3 +695,9 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 /* page buttons never wrap; on phones they are slightly smaller so "start over" fits on the line */
 .pager .tbtn, .pager .count { white-space: nowrap; }
 @media (max-width: 639px) { .pager { right: 8px; gap: 2px; } .pager .tbtn, .pager .count { font-size: 12px; letter-spacing: -0.02em; } }
+
+/* framed mockups: the page scrolls inside the screen, under its fixed header, nav and device frame */
+.mock { position: relative; container-type: size; }
+.mock-screen { overflow: hidden; background: #000; }
+.mock .phone-view img { max-width: none; }
+.mock-part { pointer-events: none; max-width: none; }

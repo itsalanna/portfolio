@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { seeded } from "@/lib/iso";
 import { Block, FileColor, FileDoc, isDark } from "@/lib/types";
 import { TabLabel } from "./TabLabel";
+import ScrollMock, { hasMock } from "./ScrollMock";
 import StorePhone from "./StorePhone";
 
 export type Rect = { x: number; y: number; w: number; h: number };
@@ -43,25 +44,6 @@ const MIN_FIT_PHONE = 11;
 
 const LIGHT: FileColor[] = ["pink", "orange", "yellow", "sage", "coral"];
 const DARK: FileColor[] = ["slate", "plum", "forest"];
-
-/** A Lottie animation (a scrolling screen recording), loaded when shown, looping. */
-function Lottie({ src, label }: { src: string; label: string }) {
-  const el = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let live = true;
-    let anim: { destroy: () => void } | undefined;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    import("lottie-web/build/player/lottie_light").then(({ default: lottie }) => {
-      if (!live || !el.current) return;
-      anim = lottie.loadAnimation({ container: el.current, renderer: "svg", loop: true, autoplay: !still, path: src });
-    });
-    return () => {
-      live = false;
-      anim?.destroy();
-    };
-  }, [src]);
-  return <div ref={el} className="fig-media lottie" role="img" aria-label={label} />;
-}
 
 /** `**bold**` inside a paragraph or list item becomes <strong>: the lead-in a scanner reads first. */
 /** inline formatting: **bold** and [links](https://…), which open in a new tab */
@@ -261,9 +243,7 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
                       {measure ? (
                         <div className="fig-media" />
                       ) : f.scroll ? (
-                        <StorePhone label={f.caption} />
-                      ) : f.src.endsWith(".json") ? (
-                        <Lottie src={f.src} label={f.caption} />
+                        hasMock(f.src) ? <ScrollMock src={f.src} label={f.caption} /> : <StorePhone label={f.caption} />
                       ) : (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img className={`fig-media ${f.opaque ? "framed" : ""}`} src={f.src} alt={f.caption} loading="lazy" />
