@@ -576,8 +576,7 @@ html.dark {
 /* links in body copy */
 .sheet-body a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 
-/* About: the portrait sits small above the intro; figures with no caption show none */
-.fig.portrait { width: min(45%, 220px); }
+/* figures with no caption show none */
 .fig .caption:empty { display: none; }
 
 /* never hyphenate addresses */
@@ -646,3 +645,24 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 
 /* line breaks written in the content ("\\" at a line end) */
 .sheet-body p { white-space: pre-line; }
+
+/* About: the portrait takes all the height the text leaves, lined up with the text; where the
+   page is too narrow for its full shape it is trimmed slightly so the page still fills */
+.sheet-body > .figs.fill:has(.portrait) { justify-content: flex-start; margin: 0 0 1.2em; }
+.figs.fill .fig.portrait { aspect-ratio: auto; height: 100cqh; width: min(100cqw, calc(100cqh * var(--ar))); }
+.fig.portrait .fig-media { aspect-ratio: auto; object-fit: cover; }
+/* About is one page with no page buttons, so the bottom margin matches the top */
+.fv-pages .sheet-scroll:has(.portrait), .fv-measure .sheet-scroll:has(.portrait) { padding-bottom: 32px; }
+.sheet-body:has(.portrait) > :last-child, .sheet-body:has(.portrait) > :last-child * { margin-bottom: 0; }
+@media (max-width: 639px) {
+  .fv-pages .sheet-scroll:has(.portrait), .fv-measure .sheet-scroll:has(.portrait) { padding-bottom: 24px; }
+  .contacts a { letter-spacing: -0.035em; } /* keeps the LinkedIn address on one line */
+}
+
+/* Resume lists: solid bullets, open ones for indented points (drawn, so both match in size) */
+.sheet-body.bullets li::before {
+  content: ""; display: inline-block; box-sizing: border-box; width: 0.46em; height: 0.46em;
+  margin-right: calc(2ch - 0.46em); vertical-align: 0.14em; border-radius: 50%;
+  border: 1.25px solid currentColor; background: currentColor;
+}
+.sheet-body.bullets li.sub::before { background: none; }

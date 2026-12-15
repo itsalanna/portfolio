@@ -382,3 +382,5 @@ Phones: the box is sized by its front face (the ALANNA wordmark fills the width)
 Phones have no cover flip: the flying folder carries its current page, which fades in on the way out of the box and out on the way back. The cursor is the site's icon (PNGs in `public/cursor`, made from `app/icon.svg`), white in dark mode, one size everywhere. Resume sits between About & Contact and References; its wording comes from the previous site. Headings can hold links, and "  - " makes a sub-bullet.
 
 Linked titles (Resume companies) carry a small up-right arrow and underline only on hover, drawn in from the left like prev / next.
+
+About: the portrait fills whatever height the text leaves (`{{fill}}`), left-aligned; with no page buttons the page uses equal top and bottom margins. Resume lists use solid bullets, open for indented points; other folders keep the dash.

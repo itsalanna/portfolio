@@ -210,7 +210,7 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
         </h2>
       </M>
       <div
-        className="sheet-body"
+        className={`sheet-body ${s.key.startsWith("resume-") ? "bullets" : ""}`}
         lang="en"
         style={{ fontSize: s.fontSize, columnGap: COL_GAP, transform: s.col ? `translateX(calc(${-s.col} * (100% + ${COL_GAP}px)))` : undefined }}
       >
