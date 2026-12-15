@@ -384,3 +384,5 @@ Phones have no cover flip: the flying folder carries its current page, which fad
 Linked titles (Resume companies) carry a small up-right arrow and underline only on hover, drawn in from the left like prev / next.
 
 About: the portrait fills whatever height the text leaves (`{{fill}}`), left-aligned; with no page buttons the page uses equal top and bottom margins. Resume lists use solid bullets, open for indented points; other folders keep the dash.
+
+Desktop pages are double-sided: page 1 alone, then spreads (2–3, 4–5 …), counted that way in the pager. Phones stay one page at a time.

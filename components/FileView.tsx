@@ -375,7 +375,16 @@ export function FileView({
     );
   }, [written, cuts, fit]);
 
-  /** how many pages have been turned over to the other side of the folder */
+  // desktop sheets are printed on both sides: page 1 alone, then 2 | 3, 4 | 5 …
+  // phones show one page at a time, so their sheets have blank backs
+  const leaves = useMemo<{ front: Sheet; back?: Sheet }[]>(
+    () =>
+      vertical
+        ? sheets.map((front) => ({ front }))
+        : Array.from({ length: Math.ceil(sheets.length / 2) }, (_, k) => ({ front: sheets[2 * k], back: sheets[2 * k + 1] })),
+    [sheets, vertical]
+  );
+  /** how many sheets have been turned over to the other side of the folder */
   const [turned, setTurned] = useState(0);
   /** the page that is mid-flip, drawn above everything until it lands */
   const [moving, setMoving] = useState<number[]>([]);
@@ -390,8 +399,11 @@ export function FileView({
   const root = useRef<HTMLDivElement>(null);
   const labelId = `file-label-${doc.slug}`;
   const n = sheets.length;
+  /** the most sheets that can be turned before there is nothing more to read */
+  const last = vertical ? n - 1 : Math.floor(n / 2);
+  const showing = vertical || turned === 0 ? `${turned + 1}` : 2 * turned + 1 <= n ? `${2 * turned}–${2 * turned + 1}` : `${2 * turned}`;
 
-  useEffect(() => setTurned(0), [sheets]);
+  useEffect(() => setTurned(0), [sheets, vertical]);
 
   // the cover opens from the spine once the folder has landed, and shuts again on close
   useEffect(() => {
@@ -415,12 +427,12 @@ export function FileView({
   const flip = useCallback(
     (dir: "next" | "prev") => {
       if (moving.length) return;
-      if (dir === "next" && turned >= n - 1) return;
+      if (dir === "next" && turned >= last) return;
       if (dir === "prev" && turned <= 0) return;
       if (dir === "next") turn(turned, turned + 1);
       else turn(turned - 1, turned - 1);
     },
-    [moving.length, turned, n, turn]
+    [moving.length, turned, last, turn]
   );
   /** from the last page: flip every page back, one after another, to the first */
   const startOver = useCallback(() => {
@@ -436,7 +448,7 @@ export function FileView({
       else if (e.key === "ArrowRight" || e.key === "ArrowDown") flip("next");
       else if (e.key === "ArrowLeft" || e.key === "ArrowUp") flip("prev");
       else if (e.key === "Tab" && root.current) {
-        const f = Array.from(root.current.querySelectorAll<HTMLElement>(".front a, .front button, .controls button, h2[tabindex]"));
+        const f = Array.from(root.current.querySelectorAll<HTMLElement>(".face:not([inert]) a, .face:not([inert]) button, .controls button, .face:not([inert]) h2[tabindex]"));
         if (!f.length) return;
         const first = f[0];
         const last = f[f.length - 1];
@@ -511,9 +523,11 @@ export function FileView({
           )}
           <div className="fv-folder" aria-hidden="true" />
           <div className="fv-pages" style={{ left: box.inset, top: box.inset, width: box.w, height: box.h }}>
-            {sheets.map((s, i) => {
+            {leaves.map(({ front: s, back: b }, i) => {
               const isFront = i === turned;
               const isTurned = i < turned;
+              const backShows = !!b && i === turned - 1; // the left-hand page of the spread
+              const frontLabelled = isFront && (vertical || turned === 0);
               return (
                 <section
                   key={s.key}
@@ -525,15 +539,19 @@ export function FileView({
                     // on the other side, newest on top; the page in flight is above everything
                     zIndex: moving.includes(i) ? 1000 - i : isTurned ? 500 + i : 100 - (i - turned),
                   }}
-                  aria-hidden={!isFront}
-                  inert={!isFront}
                 >
-                  <div className="face face-front">
+                  <div className="face face-front" aria-hidden={!isFront} inert={!isFront}>
                     <div className="sheet-scroll">
-                      <SheetBody s={s} animate={false} labelId={isFront ? labelId : undefined} />
+                      <SheetBody s={s} animate={false} labelId={frontLabelled ? labelId : undefined} />
                     </div>
                   </div>
-                  <div className="face face-back" style={{ transform: `${rot}(180deg)` }} />
+                  <div className="face face-back" style={{ transform: `${rot}(180deg)` }} aria-hidden={!backShows} inert={!backShows}>
+                    {b && (
+                      <div className="sheet-scroll">
+                        <SheetBody s={b} animate={false} labelId={backShows ? labelId : undefined} />
+                      </div>
+                    )}
+                  </div>
                 </section>
               );
             })}
@@ -546,9 +564,9 @@ export function FileView({
                     </button>
                   )}
                   <span className="count">
-                    {turned + 1}/{n}
+                    {showing}/{n}
                   </span>
-                  {turned < n - 1 ? (
+                  {turned < last ? (
                     <button className="tbtn" onClick={() => flip("next")} aria-label="Next page">
                       [ next {vertical ? "↓" : "→"} ]
                     </button>
