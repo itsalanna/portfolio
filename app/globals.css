@@ -681,16 +681,16 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
   .sheet-body > .figs.fill:has(.portrait) { height: min(60cqh, 220px); }
 }
 
-/* a tall screenshot scrolling by itself inside a phone; it waits while the mouse is over it */
+/* a phone the visitor scrolls: the status bar and buttons stay put, the tabs stick beneath them */
 .phone {
   box-sizing: border-box; padding: 2.6%; border-radius: 13.5% / 6.6%;
   background: #0a0a0a; box-shadow: 0 0 0 1.5px #8e8e93;
 }
-.phone-screen { width: 100%; height: 100%; overflow: hidden; border-radius: 11.5% / 5.5%; container-type: size; background: #14191b; }
-.phone-scroll { display: block; width: 100%; height: auto; animation: phone-scroll 22s ease-in-out infinite alternate; }
-.phone:hover .phone-scroll { animation-play-state: paused; }
-@keyframes phone-scroll {
-  0%, 8% { transform: translateY(0); }
-  92%, 100% { transform: translateY(calc(-100% + 100cqh)); }
-}
-@media (prefers-reduced-motion: reduce) { .phone-scroll { animation: none; } .phone-screen { overflow-y: auto; } }
+.phone-screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 11.5% / 5.5%; container-type: size; background: #171c1e; }
+.phone-view { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; outline: none; }
+.phone-view::-webkit-scrollbar { display: none; }
+.kbd .phone-view:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.phone-view img { display: block; width: 100%; height: auto; }
+.phone-view .phone-tabs { position: sticky; top: calc(100cqw * 99 / 414); z-index: 1; }
+.phone-bar { position: absolute; left: 0; top: 0; width: 100%; height: auto; pointer-events: none; z-index: 2; }
+.phone-bar text { font: 600 17px -apple-system, "SF Pro Text", system-ui, sans-serif; fill: #fff; }

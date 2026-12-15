@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { seeded } from "@/lib/iso";
 import { Block, FileColor, FileDoc, isDark } from "@/lib/types";
 import { TabLabel } from "./TabLabel";
+import StorePhone from "./StorePhone";
 
 export type Rect = { x: number; y: number; w: number; h: number };
 
@@ -260,12 +261,7 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
                       {measure ? (
                         <div className="fig-media" />
                       ) : f.scroll ? (
-                        <div className="fig-media phone" role="img" aria-label={f.caption}>
-                          <div className="phone-screen">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img className="phone-scroll" src={f.src} alt="" draggable={false} />
-                          </div>
-                        </div>
+                        <StorePhone label={f.caption} />
                       ) : f.src.endsWith(".json") ? (
                         <Lottie src={f.src} label={f.caption} />
                       ) : (

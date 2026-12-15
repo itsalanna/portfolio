@@ -38,7 +38,7 @@ function parseBlocks(src: string): Block[] {
       // a block of real images (src from /public, ending #WxH) becomes one row of figures
       // "{{fill}}" on the line before the images: they grow to fill the page, centred.
       // "![_Caption](…)": the caption is not shown (it stays as the image's alt text).
-      // "(/src#WxH scroll)": a tall screenshot that scrolls by itself inside a phone.
+      // "(/src#WxH scroll)": the store-details phone the visitor scrolls (components/StorePhone).
       let lines = b.split("\n");
       const fill = lines[0].trim() === "{{fill}}";
       if (fill) lines = lines.slice(1);
@@ -50,7 +50,7 @@ function parseBlocks(src: string): Block[] {
           items: figs.map((m) => {
             const hideCaption = m![1].startsWith("_");
             const scroll = !!m![5];
-            if (scroll) return { caption: hideCaption ? m![1].slice(1) : m![1], hideCaption, src: m![2], ar: 450 / 920, opaque: false, scroll };
+            if (scroll) return { caption: hideCaption ? m![1].slice(1) : m![1], hideCaption, src: m![2], ar: +m![3] / +m![4], opaque: false, scroll };
             return { caption: hideCaption ? m![1].slice(1) : m![1], hideCaption, src: m![2], ar: +m![3] / +m![4], opaque: isOpaque(m![2]) };
           }),
         };
