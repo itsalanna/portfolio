@@ -368,6 +368,10 @@ button { font: inherit; color: inherit; }
 .sheet-body { height: 100%; column-width: 100vw; column-count: 1; column-fill: auto; }
 .sheet-body > * { break-inside: avoid-column; }
 .sheet-body > .p { break-inside: auto; }
+/* lists carry on to the next page between bullets, never inside one; headings stay with what follows */
+.sheet-body > :has(> ul) { break-inside: auto; }
+.sheet-body li { break-inside: avoid-column; }
+.sheet-body > :has(> h3) { break-after: avoid-column; }
 .img-block, .img img { max-height: 40vh; }
 
 .box-logo { fill: var(--box-line); stroke: none; }
@@ -631,7 +635,14 @@ html.dark {
 html, body, body * { cursor: var(--cur); }
 a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !important; }
 .sheet-body li.sub { margin-left: 2ch; }
-.sheet-body h3 a { text-decoration-thickness: 1.5px; text-underline-offset: 0.14em; }
+/* linked titles: an arrow, and an underline that draws in on hover like prev / next */
+.sheet-body h3 a { position: relative; display: inline-block; text-decoration: none; }
+.sheet-body h3 a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--stroke);
+  background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 200ms var(--ease-out);
+}
+.sheet-body h3 a:hover::after, .kbd .sheet-body h3 a:focus-visible::after { transform: scaleX(1); }
+.out-arrow { width: 0.55em; height: 0.55em; margin-left: 0.28em; vertical-align: 0.08em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; }
 
 /* line breaks written in the content ("\\" at a line end) */
 .sheet-body p { white-space: pre-line; }

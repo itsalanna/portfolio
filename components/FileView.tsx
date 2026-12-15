@@ -64,7 +64,7 @@ function Lottie({ src, label }: { src: string; label: string }) {
 
 /** `**bold**` inside a paragraph or list item becomes <strong>: the lead-in a scanner reads first. */
 /** inline formatting: **bold** and [links](https://…), which open in a new tab */
-function rich(text: string) {
+function rich(text: string, arrow = false) {
   return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g).map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
     const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
@@ -72,6 +72,11 @@ function rich(text: string) {
       return (
         <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer">
           {link[1]}
+          {arrow && (
+            <svg className="out-arrow" viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M1.2 8.8 8.6 1.4M2.6 1.4h6v6" />
+            </svg>
+          )}
         </a>
       );
     return part;
@@ -221,7 +226,7 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
             case "h":
               return (
                 <M key={bi} {...props}>
-                  <h3>{rich(b.text)}</h3>
+                  <h3>{rich(b.text, true)}</h3>
                 </M>
               );
             case "list":
