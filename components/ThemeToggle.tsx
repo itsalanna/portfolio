@@ -16,13 +16,14 @@ export default function ThemeToggle() {
   };
   return (
     <div className="theme-toggle">
-      <small className="copyright">© Alanna Garrigan 2026</small>
+      <small className="copyright">© Alanna Garrigan <Flower /> 2026</small>
       <div className="modes" role="group" aria-label="Color mode">
-        <button type="button" className={`mode-light ${dark ? "" : "on"}`} aria-label="Light" title="Light" aria-pressed={!dark} onClick={() => set(false)}>
-          <Flower />
+        <button type="button" className={dark ? "" : "on"} aria-pressed={!dark} onClick={() => set(false)}>
+          Light
         </button>
-        <button type="button" className={`mode-dark ${dark ? "on" : ""}`} aria-label="Dark" title="Dark" aria-pressed={dark} onClick={() => set(true)}>
-          <Flower />
+        <span aria-hidden="true">/</span>
+        <button type="button" className={dark ? "on" : ""} aria-pressed={dark} onClick={() => set(true)}>
+          Dark
         </button>
       </div>
     </div>

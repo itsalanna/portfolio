@@ -259,6 +259,13 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
                     <figure key={f.src} className={`fig ${f.src.startsWith("/about/") ? "portrait" : ""}`} style={{ "--ar": f.ar } as React.CSSProperties}>
                       {measure ? (
                         <div className="fig-media" />
+                      ) : f.scroll ? (
+                        <div className="fig-media phone" role="img" aria-label={f.caption}>
+                          <div className="phone-screen">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img className="phone-scroll" src={f.src} alt="" draggable={false} />
+                          </div>
+                        </div>
                       ) : f.src.endsWith(".json") ? (
                         <Lottie src={f.src} label={f.caption} />
                       ) : (

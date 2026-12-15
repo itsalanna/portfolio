@@ -387,4 +387,6 @@ About: the portrait fills whatever height the text leaves (`{{fill}}`), left-ali
 
 Desktop pages are double-sided: page 1 alone, then spreads (2–3, 4–5 …), counted that way in the pager. Phones stay one page at a time.
 
-Light / Dark is two flowers (white and black) instead of words, with a line under the one in use.
+Light / Dark is text: the one in use is full strength, the other grey, no underline. The flower sits between the name and the year in the copyright line.
+
+`(/src#WxH scroll)` on an image makes a tall screenshot scroll by itself inside a phone, pausing under the mouse (Menu Redesign overview).

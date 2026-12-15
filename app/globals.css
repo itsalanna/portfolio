@@ -667,22 +667,30 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 }
 .sheet-body.bullets li.sub::before { background: none; }
 
-/* Light / Dark as two flowers: a white one and a black one; a line marks the one in use */
-.theme-toggle .modes { gap: 4px; }
-.theme-toggle button, .theme-toggle button.on { position: relative; padding: 6px 4px; opacity: 1; text-decoration: none; line-height: 0; }
-.flower { display: block; width: 24px; height: 24px; overflow: visible; }
-.mode-light .flower-ground, .mode-dark .flower-lines { fill: #fff; }
-.mode-light .flower-lines, .mode-dark .flower-ground { fill: #0a0a0a; }
-.theme-toggle button::after {
-  content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: var(--stroke);
-  background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 200ms var(--ease-out);
+/* Light / Dark: the one in use is full black (or white), the other is grey */
+.theme-toggle button.on { text-decoration: none; }
+.theme-toggle button { transition: opacity 150ms linear; }
+.theme-toggle button:hover { opacity: 1; }
+/* the flower between the name and the year */
+.flower { display: inline-block; width: 18px; height: 18px; margin: 0 1px; vertical-align: -5px; fill: currentColor; }
+
+/* About on short screens: no room for both, so the photo keeps a modest size and the text
+   carries on to a second page, as on every other folder */
+@container (max-height: 510px) {
+  .sheet-body:has(> .figs.fill .portrait) { display: block; height: calc(100% - 32px); column-width: 100vw; column-count: 1; }
+  .sheet-body > .figs.fill:has(.portrait) { height: min(60cqh, 220px); }
 }
-.theme-toggle button.on::after, .theme-toggle button:hover::after { transform: scaleX(1); }
-@media (max-width: 639px) { .theme-toggle button, .theme-toggle button.on { padding: 8px 6px; } .theme-toggle button::after { left: 6px; right: 6px; bottom: 2px; } }
-/* desktop: the footer sits in the strip under an open folder, clear of its bottom edge */
-@media (min-width: 640px) {
-  .theme-toggle { bottom: 5px; }
-  .flower { width: 20px; height: 20px; }
-  .theme-toggle button, .theme-toggle button.on { padding: 2px 4px 5px; }
-  .theme-toggle .copyright { margin-top: -3px; }
+
+/* a tall screenshot scrolling by itself inside a phone; it waits while the mouse is over it */
+.phone {
+  box-sizing: border-box; padding: 2.6%; border-radius: 13.5% / 6.6%;
+  background: #0a0a0a; box-shadow: 0 0 0 1.5px #8e8e93;
 }
+.phone-screen { width: 100%; height: 100%; overflow: hidden; border-radius: 11.5% / 5.5%; container-type: size; background: #14191b; }
+.phone-scroll { display: block; width: 100%; height: auto; animation: phone-scroll 22s ease-in-out infinite alternate; }
+.phone:hover .phone-scroll { animation-play-state: paused; }
+@keyframes phone-scroll {
+  0%, 8% { transform: translateY(0); }
+  92%, 100% { transform: translateY(calc(-100% + 100cqh)); }
+}
+@media (prefers-reduced-motion: reduce) { .phone-scroll { animation: none; } .phone-screen { overflow-y: auto; } }
