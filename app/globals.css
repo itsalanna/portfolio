@@ -694,3 +694,6 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 .phone-view .phone-tabs { position: sticky; top: calc(100cqw * 99 / 414); z-index: 1; }
 .phone-bar { position: absolute; left: 0; top: 0; width: 100%; height: auto; pointer-events: none; z-index: 2; }
 .phone-bar text { font: 600 17px -apple-system, "SF Pro Text", system-ui, sans-serif; fill: #fff; }
+/* page buttons never wrap; on phones they are slightly smaller so "start over" fits on the line */
+.pager .tbtn, .pager .count { white-space: nowrap; }
+@media (max-width: 639px) { .pager { right: 8px; gap: 2px; } .pager .tbtn, .pager .count { font-size: 12px; letter-spacing: -0.02em; } }
