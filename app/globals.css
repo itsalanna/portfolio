@@ -559,8 +559,8 @@ html.dark {
   letter-spacing: 0; margin: 0 0 0.6em;
 }
 @media (max-width: 639px) { .sheet-body h3 { font-size: var(--tab-fs, 12px); } }
-/* a second section on the same page starts with a little more space after a list */
-.sheet-body > :has(> ul) + :has(> h3) { padding-top: 0.8em; }
+/* a second section on the same page starts with a little more space */
+.sheet-body > :is(.p, :has(> ul)) + :has(> h3) { padding-top: 0.8em; }
 
 /* images and animations sit straight on the page with transparent backgrounds; only
    full-bleed screenshots (no transparency of their own) get the var(--stroke) outline */
