@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, type Variants } from "framer-motion";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { seeded } from "@/lib/iso";
 import { Block, FileColor, FileDoc, isDark } from "@/lib/types";
 import { TabLabel } from "./TabLabel";
@@ -23,6 +23,8 @@ type Sheet = {
   fontSize?: number;
   /** which column of the written page this sheet shows */
   col?: number;
+  /** `<!-- page: cover -->`: on desktop this page sits inside the folder's cover */
+  cover?: boolean;
 };
 
 /** gap between columns: wider than the side margins so the next page never peeks in */
@@ -82,7 +84,8 @@ function sheetsFor(doc: FileDoc, all: FileDoc[]): Sheet[] {
     return {
       key: `${doc.slug}-${i}`,
       color,
-      label: doc.pageLabels[i] ?? (doc.pages.length > 1 ? `${doc.label} · ${i + 1}/${doc.pages.length}` : doc.label),
+      cover: doc.pageLabels[i] === "cover",
+      label: (doc.pageLabels[i] === "cover" ? null : doc.pageLabels[i]) ?? (doc.pages.length > 1 ? `${doc.label} · ${i + 1}/${doc.pages.length}` : doc.label),
       blocks,
       annotate: i === 0 ? doc.annotate : undefined,
       stamp,
@@ -178,6 +181,32 @@ function CopyEmail({ email }: { email: string }) {
   );
 }
 
+/** Two screens in the same spot, one showing at a time. Opens on After, the finished work. */
+function BeforeAfter({ items }: { items: { src: string; caption: string; ar: number }[] }) {
+  const [on, setOn] = useState(1);
+  return (
+    <>
+      <div className="ba-stack">
+        {items.map((f, i) => (
+          <figure key={f.src} className={`fig ${on === i ? "" : "off"}`} inert={on !== i} style={{ "--ar": f.ar } as React.CSSProperties}>
+            <StorePhone src={f.src} label={f.caption} />
+          </figure>
+        ))}
+      </div>
+      <div className="ba-switch" role="group" aria-label="Compare designs">
+        {["Before", "After"].map((name, i) => (
+          <Fragment key={name}>
+            {i > 0 && <span aria-hidden="true">/</span>}
+            <button type="button" className={on === i ? "on" : ""} aria-pressed={on === i} onClick={() => setOn(i)}>
+              {name}
+            </button>
+          </Fragment>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolean; labelId?: string; measure?: boolean }) {
   let i = 0;
   const n = s.blocks.length + 1;
@@ -215,9 +244,10 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
             case "list":
               return (
                 <M key={bi} {...props}>
-                  <ul>
+                  {/* a list of nothing but links: no bullets, an arrow after each */}
+                  <ul className={b.items.every((it) => /^\[[^\]]+\]\([^)]+\)$/.test(it)) ? "links" : undefined}>
                     {b.items.map((it) => (
-                      <li key={it} className={it.startsWith("  ") ? "sub" : undefined}>{rich(it.trim())}</li>
+                      <li key={it} className={it.startsWith("  ") ? "sub" : undefined}>{rich(it.trim(), /^\[[^\]]+\]\([^)]+\)$/.test(it))}</li>
                     ))}
                   </ul>
                 </M>
@@ -235,6 +265,12 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
                 </M>
               );
             case "figures": {
+              if (b.toggle && !measure)
+                return (
+                  <M key={bi} className="figs fill before-after" style={{ "--sum": b.items[0].ar, "--n": 1 } as React.CSSProperties} {...props}>
+                    <BeforeAfter items={b.items} />
+                  </M>
+                );
               const sum = b.items.reduce((t, f) => t + f.ar, 0);
               return (
                 <M key={bi} className={`figs ${b.fill ? "fill" : ""}`} style={{ "--sum": sum, "--n": b.items.length } as React.CSSProperties} {...props}>
@@ -243,7 +279,7 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
                       {measure ? (
                         <div className="fig-media" />
                       ) : f.scroll ? (
-                        hasMock(f.src) ? <ScrollMock src={f.src} label={f.caption} /> : <StorePhone label={f.caption} />
+                        hasMock(f.src) ? <ScrollMock src={f.src} label={f.caption} /> : <StorePhone src={f.src} label={f.caption} />
                       ) : (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img className={`fig-media ${f.opaque ? "framed" : ""}`} src={f.src} alt={f.caption} loading="lazy" />
@@ -323,7 +359,10 @@ export function FileView({
   onClose: () => void;
 }) {
   // pages as written; each is then split wherever its content would run past the page
-  const written = useMemo(() => sheetsFor(doc, all), [doc, all]);
+  // (desktop: a "cover" page is not one of them, it is printed inside the cover, facing page 1)
+  const everyPage = useMemo(() => sheetsFor(doc, all), [doc, all]);
+  const written = useMemo(() => (vertical ? everyPage : everyPage.filter((p) => !p.cover)), [everyPage, vertical]);
+  const inside = vertical ? undefined : everyPage.find((p) => p.cover);
   const box = pagesBox(rect);
   const measurer = useRef<HTMLDivElement>(null);
   const [cuts, setCuts] = useState<number[] | null>(null);
@@ -431,7 +470,7 @@ export function FileView({
       else if (e.key === "ArrowRight" || e.key === "ArrowDown") flip("next");
       else if (e.key === "ArrowLeft" || e.key === "ArrowUp") flip("prev");
       else if (e.key === "Tab" && root.current) {
-        const f = Array.from(root.current.querySelectorAll<HTMLElement>(".face:not([inert]) a, .face:not([inert]) button, .controls button, .face:not([inert]) h2[tabindex]"));
+        const f = Array.from(root.current.querySelectorAll<HTMLElement>(".fv-inside:not([inert]) a, .face:not([inert]) a, .face:not([inert]) button, .controls button, .face:not([inert]) h2[tabindex]"));
         if (!f.length) return;
         const first = f[0];
         const last = f[f.length - 1];
@@ -568,8 +607,22 @@ export function FileView({
             <div
               className={`fv-cover ${coverOpen ? "open" : ""}`}
               style={{ transformOrigin: coverOrigin, transform: `perspective(2200px) ${rot}(${coverOpen ? over : 0}deg)` }}
-              aria-hidden="true"
-            />
+              aria-hidden={!inside || !coverOpen}
+            >
+              {inside && (
+                <div className="fv-inside" inert={!coverOpen || turned > 0}>
+                  <div className="fv-pages" style={{ right: box.inset, top: box.inset, width: box.w, height: box.h }}>
+                    <section className={`sheet front light on-${inside.color}`}>
+                      <div className="face">
+                        <div className="sheet-scroll">
+                          <SheetBody s={inside} animate={false} />
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
           {/* the back panel's outline, drawn once above the cover so the spine is a single clean line */}
           <div className="fv-outline" aria-hidden="true" />

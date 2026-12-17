@@ -392,3 +392,7 @@ Light / Dark is text: the one in use is full strength, the other grey, no underl
 The last page of Menu Redesign holds a phone the visitor scrolls (`components/StorePhone.tsx`): status bar and buttons stay fixed, the tabs stick beneath them. It never scrolls by itself.
 
 Framed mockups never play by themselves: visitors scroll them (`components/ScrollMock.tsx`, measurements per mockup), with header and navigation fixed. A mockup needs a full-length screen to scroll; those with only one screenful stay still images.
+
+Companies worked with are listed in the About folder, never on the box: desktop prints them inside the cover, facing page 1; phones give them page 2. They are the `<!-- page: cover -->` page at the end of `content/about.mdx`.
+
+Menu Redesign shows the old menu in the same scrolling phone as the new one: alone on Opportunity, and behind a Before / After switch on Outcome (opens on After; the switch is set like Light / Dark). In content, `{{fill before-after}}` above two screens makes the switch.

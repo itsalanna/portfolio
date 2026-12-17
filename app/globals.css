@@ -649,11 +649,11 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 .sheet-body > .figs.fill:has(.portrait) { justify-content: flex-start; margin: 0 0 1.2em; }
 .figs.fill .fig.portrait { aspect-ratio: auto; height: 100cqh; width: min(100cqw, calc(100cqh * var(--ar))); }
 .fig.portrait .fig-media { aspect-ratio: auto; object-fit: cover; }
-/* About is one page with no page buttons, so the bottom margin matches the top */
+/* desktop: About is one page with no page buttons, so the bottom margin matches the top */
 .fv-pages .sheet-scroll:has(.portrait), .fv-measure .sheet-scroll:has(.portrait) { padding-bottom: 32px; }
 .sheet-body:has(.portrait) > :last-child, .sheet-body:has(.portrait) > :last-child * { margin-bottom: 0; }
 @media (max-width: 639px) {
-  .fv-pages .sheet-scroll:has(.portrait), .fv-measure .sheet-scroll:has(.portrait) { padding-bottom: 24px; }
+  .fv-pages .sheet-scroll:has(.portrait), .fv-measure .sheet-scroll:has(.portrait) { padding-bottom: 52px; } /* room for the page buttons */
   .contacts a { letter-spacing: -0.035em; } /* keeps the LinkedIn address on one line */
 }
 
@@ -701,3 +701,31 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 .mock-screen { overflow: hidden; background: #000; }
 .mock .phone-view img { max-width: none; }
 .mock-part { pointer-events: none; max-width: none; }
+
+/* a page printed inside the cover (desktop), facing page 1. The cover is turned over when open, so
+   its inside is drawn mirrored; it shows only once the cover passes upright */
+.fv-inside { position: absolute; inset: 0; transform: scaleX(-1); visibility: hidden; transition: visibility 0s 310ms; }
+.fv-cover.open .fv-inside { visibility: visible; }
+.no-anim .fv-inside { transition: none; }
+/* a list of links: no bullets; underlines draw in on hover, as on linked titles */
+.sheet-body ul.links li { padding-left: 0; text-indent: 0; }
+.sheet-body ul.links li::before { content: none; }
+.sheet-body ul.links a { position: relative; display: inline-block; text-decoration: none; }
+.sheet-body ul.links a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0.2em; height: var(--stroke);
+  background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 200ms var(--ease-out);
+}
+.sheet-body ul.links a:hover::after, .kbd .sheet-body ul.links a:focus-visible::after { transform: scaleX(1); }
+
+/* Before / After: two screens in one spot, switched by text set like Light / Dark */
+.sheet-body > .figs.fill.before-after { flex-direction: column; gap: 10px; padding-bottom: 14px; }
+.ba-switch { flex: none; display: flex; align-items: center; gap: 6px; line-height: 1; }
+.ba-switch button { font: inherit; color: inherit; background: none; border: 0; padding: 6px 2px; opacity: 0.5; transition: opacity 150ms linear; }
+.ba-switch button.on, .ba-switch button:hover { opacity: 1; }
+.ba-switch span { opacity: 0.5; }
+.ba-stack { display: grid; }
+.figs.fill .ba-stack .fig { grid-area: 1 / 1; height: min(calc(100cqh - 38px), calc(100cqw / var(--ar))); transition: opacity 200ms linear; }
+.ba-stack .fig.off { opacity: 0; visibility: hidden; transition: opacity 200ms linear, visibility 0s 200ms; }
+/* the old menu's phone has a white page; its status bar turns dark as the photo scrolls away */
+.phone.light .phone-screen { background: #fff; }
+.phone.light .phone-view .phone-tabs { top: calc(100cqw * 92 / 399); }

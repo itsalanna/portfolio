@@ -36,16 +36,19 @@ function parseBlocks(src: string): Block[] {
       if (cite) return { kind: "cite", name: cite[1], role: cite[2] };
       // a block of real images (src from /public, ending #WxH) becomes one row of figures
       // "{{fill}}" on the line before the images: they grow to fill the page, centred.
+      // "{{fill before-after}}": two images, one at a time, with a Before / After switch.
       // "![_Caption](…)": the caption is not shown (it stays as the image's alt text).
       // "(/src#WxH scroll)": a framed screen the visitor scrolls (ScrollMock, StorePhone).
       let lines = b.split("\n");
-      const fill = lines[0].trim() === "{{fill}}";
+      const toggle = lines[0].trim() === "{{fill before-after}}";
+      const fill = toggle || lines[0].trim() === "{{fill}}";
       if (fill) lines = lines.slice(1);
       const figs = lines.map((l) => l.match(/^!\[(.*)\]\((\/[^)#]+)#(\d+)x(\d+)( scroll)?\)$/));
       if (lines.length && figs.every(Boolean))
         return {
           kind: "figures",
           fill,
+          toggle: toggle && lines.length === 2,
           items: figs.map((m) => {
             const hideCaption = m![1].startsWith("_");
             const scroll = !!m![5];
