@@ -59,14 +59,19 @@ const MOCKS: Record<string, Mock> = {
 export const hasMock = (src: string) => src in MOCKS;
 
 /** A framed screen the visitor scrolls: the page moves, its header and navigation stay put. */
-export default function ScrollMock({ src, label }: { src: string; label: string }) {
+export default function ScrollMock({ src, label, onEnlarge }: { src: string; label: string; onEnlarge?: () => void }) {
   const m = MOCKS[src];
   const [W] = m.size;
   const u = (n: number) => `calc(100cqw * ${+(n / W).toFixed(5)})`; // drawing units → share of the mockup's width
   const at = (p: Part): CSSProperties => ({ position: "absolute", left: u(p.x), top: u(p.y), width: u(p.w), height: u(p.h) });
   const s = m.screen;
   return (
-    <div className="fig-media mock">
+    <div className={`fig-media mock ${onEnlarge ? "zoomable" : ""}`} onClick={onEnlarge} aria-label={onEnlarge ? `${label} — click to enlarge` : undefined}>
+      {onEnlarge && (
+        <button type="button" className="mock-zoom" onClick={(e) => { e.stopPropagation(); onEnlarge(); }} aria-label={`Enlarge ${label}`}>
+          ⤢
+        </button>
+      )}
       <div className="mock-screen" style={{ position: "absolute", left: u(s.x), top: u(s.y), width: u(s.w), height: u(s.h), borderRadius: u(s.r) }}>
         {/* eslint-disable @next/next/no-img-element */}
         <div className="phone-view" tabIndex={0} role="region" aria-label={label} onKeyDown={keepScrollKeys}>

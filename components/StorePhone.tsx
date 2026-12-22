@@ -12,12 +12,17 @@ const BEFORE = { name: "store-before", w: 399, cuts: [735, 55, 1210] };
 /** The store page in a phone the visitor scrolls, redesigned (store-details) or old (store-before).
     The status bar and buttons stay put (their ground fills in as the photo leaves), and the
     tabs (or, on the old page, the menu filters) stick beneath them. */
-export default function StorePhone({ src, label }: { src: string; label: string }) {
+export default function StorePhone({ src, label, onEnlarge }: { src: string; label: string; onEnlarge?: () => void }) {
   const bar = useRef<SVGSVGElement>(null);
   const before = src.includes(BEFORE.name);
   const s = before ? BEFORE : AFTER;
   return (
-    <div className={`fig-media phone ${before ? "light" : ""}`}>
+    <div className={`fig-media phone ${before ? "light" : ""} ${onEnlarge ? "zoomable" : ""}`} onClick={onEnlarge} aria-label={onEnlarge ? `${label} — click to enlarge` : undefined}>
+      {onEnlarge && (
+        <button type="button" className="mock-zoom" onClick={(e) => { e.stopPropagation(); onEnlarge(); }} aria-label={`Enlarge ${label}`}>
+          ⤢
+        </button>
+      )}
       <div className="phone-screen">
         <div
           className="phone-view"

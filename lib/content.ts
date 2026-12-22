@@ -95,6 +95,7 @@ export function loadFiles(): FileDoc[] {
         email: data.email,
         linkedin: data.linkedin,
         order: data.order ?? 99,
+        comingSoon: data.comingSoon ?? false,
         ...splitPages(content),
       } as Omit<FileDoc, "route" | "prefix">;
       return { ...doc, route: routeFor(doc) };
@@ -102,8 +103,9 @@ export function loadFiles(): FileDoc[] {
     .sort((a, b) => a.order - b.order)
     .map((f, i, all) => {
       if (f.compartment !== "work") return f;
+      if (f.comingSoon) return { ...f, prefix: "Coming Soon" };
       // projects are numbered from the front of the box (the highest order is at the front)
-      const n = all.filter((g) => g.compartment === "work" && g.order >= f.order).length;
+      const n = all.filter((g) => g.compartment === "work" && !g.comingSoon && g.order >= f.order).length;
       return { ...f, prefix: `Project ${n}` };
     });
 }

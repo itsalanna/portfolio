@@ -35,6 +35,8 @@ export type FileDoc = {
   /** LinkedIn profile path, e.g. "linkedin.com/in/name" */
   linkedin?: string;
   order: number;
+  /** a placeholder project: shows "Coming Soon" on the tab, no number */
+  comingSoon?: boolean;
   /** projects only: "Project 1"… on the left of the tab, counted from the front of the box */
   prefix?: string;
   route: string;

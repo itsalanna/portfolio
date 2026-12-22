@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { createContext, Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { seeded } from "@/lib/iso";
 import { Block, FileColor, FileDoc, isDark } from "@/lib/types";
 import { TabLabel } from "./TabLabel";
@@ -9,6 +9,58 @@ import ScrollMock, { hasMock } from "./ScrollMock";
 import StorePhone from "./StorePhone";
 
 export type Rect = { x: number; y: number; w: number; h: number };
+
+/** lets any figure deep in the tree open the full-screen viewer */
+const ZoomCtx = createContext<((src: string, caption: string, scroll?: boolean, ar?: number) => void) | null>(null);
+
+/** full-screen view of a single figure; click the backdrop or press Esc to close.
+    A scrollable phone / laptop mock is re-rendered larger (and still scrolls inside). */
+function Lightbox({ src, caption, scroll, ar, onClose }: { src: string; caption: string; scroll: boolean; ar: number; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const laptop = ar >= 1.2;
+  return (
+    <motion.div
+      className="lightbox"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={caption || "Enlarged view"}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+    >
+      <motion.figure
+        className="lightbox-inner"
+        onClick={(e) => e.stopPropagation()}
+        initial={{ scale: 0.96 }}
+        animate={{ scale: 1 }}
+        exit={{ scale: 0.98 }}
+        transition={{ duration: 0.2, ease: [0.2, 0, 0.2, 1] }}
+      >
+        {scroll ? (
+          <div
+            className="lightbox-mock"
+            style={{ aspectRatio: String(ar), ...(laptop ? { width: "min(92vw, 1100px)" } : { height: "min(84vh, 860px)" }) }}
+          >
+            {hasMock(src) ? <ScrollMock src={src} label={caption} /> : <StorePhone src={src} label={caption} />}
+          </div>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt={caption} />
+        )}
+        {caption && <figcaption>{caption}</figcaption>}
+      </motion.figure>
+      <button type="button" className="lightbox-close" onClick={onClose} aria-label="Close">
+        ✕
+      </button>
+    </motion.div>
+  );
+}
 
 type Sheet = {
   key: string;
@@ -184,12 +236,13 @@ function CopyEmail({ email }: { email: string }) {
 /** Two screens in the same spot, one showing at a time. Opens on After, the finished work. */
 function BeforeAfter({ items }: { items: { src: string; caption: string; ar: number }[] }) {
   const [on, setOn] = useState(1);
+  const openZoom = useContext(ZoomCtx);
   return (
     <>
       <div className="ba-stack">
         {items.map((f, i) => (
           <figure key={f.src} className={`fig ${on === i ? "" : "off"}`} inert={on !== i} style={{ "--ar": f.ar } as React.CSSProperties}>
-            <StorePhone src={f.src} label={f.caption} />
+            <StorePhone src={f.src} label={f.caption} onEnlarge={() => openZoom?.(f.src, f.caption, true, f.ar)} />
           </figure>
         ))}
       </div>
@@ -208,6 +261,7 @@ function BeforeAfter({ items }: { items: { src: string; caption: string; ar: num
 }
 
 function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolean; labelId?: string; measure?: boolean }) {
+  const openZoom = useContext(ZoomCtx);
   let i = 0;
   const n = s.blocks.length + 1;
   const drawDelay = n * 60 + 700 + 150;
@@ -279,10 +333,32 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
                       {measure ? (
                         <div className="fig-media" />
                       ) : f.scroll ? (
-                        hasMock(f.src) ? <ScrollMock src={f.src} label={f.caption} /> : <StorePhone src={f.src} label={f.caption} />
+                        hasMock(f.src) ? (
+                          <ScrollMock src={f.src} label={f.caption} onEnlarge={() => openZoom?.(f.src, f.hideCaption ? "" : f.caption, true, f.ar)} />
+                        ) : (
+                          <StorePhone src={f.src} label={f.caption} onEnlarge={() => openZoom?.(f.src, f.hideCaption ? "" : f.caption, true, f.ar)} />
+                        )
                       ) : (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img className={`fig-media ${f.opaque ? "framed" : ""}`} src={f.src} alt={f.caption} loading="lazy" />
+                        <img
+                          className={`fig-media zoomable ${f.opaque ? "framed" : ""}`}
+                          src={f.src}
+                          alt={f.caption}
+                          loading="lazy"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${f.caption || "Image"} — click to enlarge`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openZoom?.(f.src, f.hideCaption ? "" : f.caption);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              openZoom?.(f.src, f.hideCaption ? "" : f.caption);
+                            }
+                          }}
+                        />
                       )}
                       {!f.hideCaption && <figcaption className="caption">{f.caption}</figcaption>}
                     </figure>
@@ -367,6 +443,8 @@ export function FileView({
   const measurer = useRef<HTMLDivElement>(null);
   const [cuts, setCuts] = useState<number[] | null>(null);
   const [fit, setFit] = useState<(number | undefined)[]>([]);
+  const [zoom, setZoom] = useState<{ src: string; caption: string; scroll: boolean; ar: number } | null>(null);
+  const openZoom = useCallback((src: string, caption: string, scroll = false, ar = 1) => setZoom({ src, caption, scroll, ar }), []);
   const [fontsTick, setFontsTick] = useState(0);
   useEffect(() => {
     let live = true;
@@ -506,6 +584,7 @@ export function FileView({
   };
 
   return (
+    <ZoomCtx.Provider value={openZoom}>
     <div
       ref={root}
       className={`fileview ${revealed ? "revealed" : ""} ${closing ? `closing ${closing}` : ""} ${instant ? "instant" : ""} ${vertical ? "vertical" : ""} ${armed ? "" : "no-anim"}`}
@@ -629,5 +708,9 @@ export function FileView({
         </div>
       </div>
     </div>
+    <AnimatePresence>
+      {zoom && <Lightbox key="lb" src={zoom.src} caption={zoom.caption} scroll={zoom.scroll} ar={zoom.ar} onClose={() => setZoom(null)} />}
+    </AnimatePresence>
+    </ZoomCtx.Provider>
   );
 }

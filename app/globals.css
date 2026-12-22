@@ -170,7 +170,12 @@ button { font: inherit; color: inherit; }
 }
 .sheet-body ul { list-style: none; margin: 0 0 0.6em; padding: 0; }
 .sheet-body li { padding-left: 2ch; text-indent: -2ch; }
-.sheet-body li::before { content: "— "; }
+.sheet-body li::before {
+  content: ""; display: inline-block; box-sizing: border-box; width: 0.46em; height: 0.46em;
+  margin-right: calc(2ch - 0.46em); vertical-align: 0.14em; border-radius: 50%;
+  border: 1.25px solid currentColor; background: currentColor;
+}
+.sheet-body li.sub::before { background: none; }
 .img { margin: 1.2em 0 1em; }
 .img-block, .img img { display: block; width: min(100%, 560px); aspect-ratio: 16 / 10; object-fit: cover; }
 .caption { display: block; font-size: 12px; letter-spacing: 0.02em; margin-top: 0.6em; opacity: 0.8; }
@@ -599,8 +604,9 @@ html.dark {
 /* images that share a page with text: at most half the page (a third on phones), so both fit */
 .sheet-body > :not(.figs) ~ .figs {
   width: min(100%, calc(var(--fig-share, 50cqh) * var(--sum) + (var(--n) - 1) * 20px));
+  margin-top: 32px;
 }
-@media (max-width: 639px) { .sheet-body { --fig-share: 34cqh; } }
+@media (max-width: 639px) { .sheet-body { --fig-share: 34cqh; } .sheet-body > :not(.figs) ~ .figs { margin-top: 24px; } }
 /* phones: captions under narrow images wrap within the image's width */
 @media (max-width: 639px) { .fig .caption { font-size: 10px; overflow-wrap: anywhere; hyphens: none; -webkit-hyphens: none; } }
 
@@ -651,8 +657,8 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 .sheet-body > .figs.fill:has(.portrait) { justify-content: flex-start; margin: 0 0 1.2em; }
 .figs.fill .fig.portrait { aspect-ratio: auto; height: 100cqh; width: min(100cqw, calc(100cqh * var(--ar))); }
 .fig.portrait .fig-media { aspect-ratio: auto; object-fit: cover; }
-/* desktop: About is one page with no page buttons, so the bottom margin matches the top */
-.fv-pages .sheet-scroll:has(.portrait), .fv-measure .sheet-scroll:has(.portrait) { padding-bottom: 32px; }
+/* About is now paginated (resume pages follow), so reserve room for the page buttons */
+.fv-pages .sheet-scroll:has(.portrait), .fv-measure .sheet-scroll:has(.portrait) { padding-bottom: 52px; }
 .sheet-body:has(.portrait) > :last-child, .sheet-body:has(.portrait) > :last-child * { margin-bottom: 0; }
 @media (max-width: 639px) {
   .fv-pages .sheet-scroll:has(.portrait), .fv-measure .sheet-scroll:has(.portrait) { padding-bottom: 52px; } /* room for the page buttons */
@@ -731,3 +737,63 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 /* the old menu's phone has a white page; its status bar turns dark as the photo scrolls away */
 .phone.light .phone-screen { background: #fff; }
 .phone.light .phone-view .phone-tabs { top: calc(100cqw * 92 / 399); }
+
+/* Click-to-enlarge figures */
+.fig-media.zoomable { cursor: zoom-in; }
+.lightbox {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center;
+  padding: clamp(16px, 4vw, 48px);
+  background: color-mix(in srgb, var(--bg, #111) 82%, #000);
+  backdrop-filter: blur(3px);
+  cursor: zoom-out;
+}
+.lightbox-inner {
+  margin: 0; max-width: min(1200px, 92vw); max-height: 90vh;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  cursor: default;
+}
+.lightbox-inner img {
+  max-width: 100%; max-height: 82vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 6px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+.lightbox-inner figcaption {
+  font-size: 13px; line-height: 1.4; text-align: center;
+  color: var(--fg); opacity: 0.72; max-width: 70ch;
+}
+.lightbox-close {
+  position: absolute; top: 16px; right: 20px;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--fg, #fff) 24%, transparent);
+  background: color-mix(in srgb, var(--bg, #111) 60%, transparent);
+  color: var(--fg); font-size: 15px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+}
+.lightbox-close:hover { background: color-mix(in srgb, var(--fg, #fff) 14%, transparent); }
+
+/* Enlarge affordance on scrollable phone / laptop mocks */
+.fig-media.mock.zoomable, .fig-media.phone.zoomable { cursor: zoom-in; }
+.mock-zoom {
+  position: absolute; top: 8px; right: 8px; z-index: 6;
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, #fff 22%, transparent);
+  background: color-mix(in srgb, #000 52%, transparent); color: #fff;
+  display: grid; place-items: center; font-size: 15px; line-height: 1;
+  cursor: zoom-in; opacity: 0; transition: opacity 130ms ease;
+}
+.fig-media.zoomable:hover .mock-zoom, .mock-zoom:focus-visible { opacity: 1; }
+@media (hover: none) { .mock-zoom { opacity: 0.85; } }
+
+/* Enlarged mock inside the lightbox: it keeps its own container context and scrolls inside */
+.lightbox-mock { margin: 0; position: relative; max-width: 92vw; max-height: 86vh; }
+.lightbox-mock > .fig-media { width: 100%; height: 100%; }
+.lightbox-mock .mock-zoom { display: none; }
+
+/* About portrait: the photo fills whatever height the text leaves, so text + pager always fit.
+   figs takes the leftover space and may shrink (min-height:0); the photo is capped by width,
+   keeping photo-to-text at the 32px margin and text clear of the reserved pager room below. */
+@media (min-width: 640px) and (min-height: 700px) {
+  .sheet-body > .figs.fill:has(.portrait) { flex: 1 1 auto; min-height: 0; height: auto; margin: 0 0 32px; }
+  .figs.fill .fig.portrait { height: 100%; width: auto; max-width: 100%; aspect-ratio: var(--ar); }
+}
