@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { createContext, Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { seeded } from "@/lib/iso";
 import { Block, FileColor, FileDoc, isDark } from "@/lib/types";
@@ -327,7 +328,7 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
                 );
               const sum = b.items.reduce((t, f) => t + f.ar, 0);
               return (
-                <M key={bi} className={`figs ${b.fill ? "fill" : ""}`} style={{ "--sum": sum, "--n": b.items.length } as React.CSSProperties} {...props}>
+                <M key={bi} className={`figs ${b.fill ? "fill" : ""} ${b.wide ? "wide" : ""}`} style={{ "--sum": sum, "--n": b.items.length } as React.CSSProperties} {...props}>
                   {b.items.map((f) => (
                     <figure key={f.src} className={`fig ${f.src.startsWith("/about/") ? "portrait" : ""}`} style={{ "--ar": f.ar } as React.CSSProperties}>
                       {measure ? (
@@ -434,6 +435,7 @@ export function FileView({
   tab: { left: number; width: number; height: number; px: number; text?: number } | null;
   onClose: () => void;
 }) {
+  const router = useRouter();
   // pages as written; each is then split wherever its content would run past the page
   // (desktop: a "cover" page is not one of them, it is printed inside the cover, facing page 1)
   const everyPage = useMemo(() => sheetsFor(doc, all), [doc, all]);
@@ -542,11 +544,32 @@ export function FileView({
     }
   }, [moving.length, turned, turn]);
 
+  // move to the next / previous folder, in the box's front-to-back order (wraps around)
+  const folderNav = useMemo(() => [...all].sort((a, b) => b.order - a.order), [all]);
+  const gotoFolder = useCallback(
+    (dir: 1 | -1) => {
+      const i = folderNav.findIndex((f) => f.slug === doc.slug);
+      if (i < 0 || folderNav.length < 2) return;
+      const next = folderNav[(i + dir + folderNav.length) % folderNav.length];
+      if (next && next.slug !== doc.slug) router.push(next.route);
+    },
+    [folderNav, doc.slug, router]
+  );
+  // enlarge the image on the page in view, if it has one
+  const focusImage = useCallback(() => {
+    root.current?.querySelector<HTMLElement>(".sheet.front .face-front:not([inert]) .fig-media.zoomable")?.click();
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (zoom) return; // the full-screen viewer handles its own keys (Esc closes it)
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight" || e.key === "ArrowDown") flip("next");
-      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") flip("prev");
+      else if (e.key === "ArrowRight") flip("next");
+      else if (e.key === "ArrowLeft") flip("prev");
+      else if (e.key === "ArrowDown") vertical ? flip("next") : gotoFolder(1);
+      else if (e.key === "ArrowUp") vertical ? flip("prev") : gotoFolder(-1);
+      else if (e.key === "f" || e.key === "F") focusImage();
       else if (e.key === "Tab" && root.current) {
         const f = Array.from(root.current.querySelectorAll<HTMLElement>(".fv-inside:not([inert]) a, .face:not([inert]) a, .face:not([inert]) button, .controls button, .face:not([inert]) h2[tabindex]"));
         if (!f.length) return;
@@ -566,7 +589,7 @@ export function FileView({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, flip]);
+  }, [onClose, flip, zoom, vertical, gotoFolder, focusImage]);
 
   // geometry, in the spread's own coordinates
   const back = { x: rect.x - spread.x, y: rect.y - spread.y }; // the back panel
@@ -661,7 +684,7 @@ export function FileView({
                 <div className="pager">
                   {turned > 0 && (
                     <button className="tbtn" onClick={() => flip("prev")} aria-label="Previous page">
-                      [ {vertical ? "↑" : "←"} prev ]
+                      [ {"<"} prev ]
                     </button>
                   )}
                   <span className="count">
@@ -669,7 +692,7 @@ export function FileView({
                   </span>
                   {turned < last ? (
                     <button className="tbtn" onClick={() => flip("next")} aria-label="Next page">
-                      [ next {vertical ? "↓" : "→"} ]
+                      [ next {">"} ]
                     </button>
                   ) : (
                     <button className="tbtn" onClick={startOver} aria-label="Start over from the first page">

@@ -40,6 +40,8 @@ function parseBlocks(src: string): Block[] {
       // "![_Caption](…)": the caption is not shown (it stays as the image's alt text).
       // "(/src#WxH scroll)": a framed screen the visitor scrolls (ScrollMock, StorePhone).
       let lines = b.split("\n");
+      let wide = false;
+      if (lines[0].trim() === "{{wide}}") { wide = true; lines = lines.slice(1); }
       const toggle = lines[0].trim() === "{{fill before-after}}";
       const fill = toggle || lines[0].trim() === "{{fill}}";
       if (fill) lines = lines.slice(1);
@@ -48,6 +50,7 @@ function parseBlocks(src: string): Block[] {
         return {
           kind: "figures",
           fill,
+          wide,
           toggle: toggle && lines.length === 2,
           items: figs.map((m) => {
             const hideCaption = m![1].startsWith("_");

@@ -506,7 +506,7 @@ html.dark {
 /* desktop pages: tighter margins so 18px text has room — just clear of [ close ] above
    and the page buttons below */
 @media (min-width: 640px) {
-  .fv-pages .sheet-scroll, .fv-measure .sheet-scroll { padding: 32px 32px 64px; }
+  .fv-pages .sheet-scroll, .fv-measure .sheet-scroll { padding: 32px 32px 80px; }
 }
 .sheet-body .cite-name { font-weight: 400; }
 
@@ -606,6 +606,8 @@ html.dark {
   width: min(100%, calc(var(--fig-share, 50cqh) * var(--sum) + (var(--n) - 1) * 20px));
   margin-top: 32px;
 }
+/* {{wide}}: the image runs the full text width instead of the half-page cap */
+.sheet-body > :not(.figs) ~ .figs.wide, .sheet-body > .figs.wide { width: 100%; }
 @media (max-width: 639px) { .sheet-body { --fig-share: 34cqh; } .sheet-body > :not(.figs) ~ .figs { margin-top: 24px; } }
 /* phones: captions under narrow images wrap within the image's width */
 @media (max-width: 639px) { .fig .caption { font-size: 10px; overflow-wrap: anywhere; hyphens: none; -webkit-hyphens: none; } }
@@ -657,8 +659,9 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 .sheet-body > .figs.fill:has(.portrait) { justify-content: flex-start; margin: 0 0 1.2em; }
 .figs.fill .fig.portrait { aspect-ratio: auto; height: 100cqh; width: min(100cqw, calc(100cqh * var(--ar))); }
 .fig.portrait .fig-media { aspect-ratio: auto; object-fit: cover; }
-/* About is now paginated (resume pages follow), so reserve room for the page buttons */
-.fv-pages .sheet-scroll:has(.portrait), .fv-measure .sheet-scroll:has(.portrait) { padding-bottom: 52px; }
+/* About is now paginated (resume pages follow), so reserve room for the page buttons —
+   the same full margin above the pager as every other page */
+.fv-pages .sheet-scroll:has(.portrait), .fv-measure .sheet-scroll:has(.portrait) { padding-bottom: 80px; }
 .sheet-body:has(.portrait) > :last-child, .sheet-body:has(.portrait) > :last-child * { margin-bottom: 0; }
 @media (max-width: 639px) {
   .fv-pages .sheet-scroll:has(.portrait), .fv-measure .sheet-scroll:has(.portrait) { padding-bottom: 52px; } /* room for the page buttons */
@@ -794,6 +797,39 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
    figs takes the leftover space and may shrink (min-height:0); the photo is capped by width,
    keeping photo-to-text at the 32px margin and text clear of the reserved pager room below. */
 @media (min-width: 640px) and (min-height: 700px) {
-  .sheet-body > .figs.fill:has(.portrait) { flex: 1 1 auto; min-height: 0; height: auto; margin: 0 0 32px; }
+  .sheet-body > .figs.fill:has(.portrait) { flex: 0 1 auto; min-height: 0; height: 46cqh; margin: 0 0 32px; }
   .figs.fill .fig.portrait { height: 100%; width: auto; max-width: 100%; aspect-ratio: var(--ar); }
 }
+
+/* page titles inside folders: Martian Mono, all caps, at the body copy's weight and size */
+.sheet-body h3 {
+  font-family: "Martian Mono", ui-monospace, Menlo, monospace;
+  font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: uppercase;
+  margin: 0 0 32px;
+}
+/* the divider under a title: a full row of hyphens, as if typed on a typewriter (gaps and all) */
+.sheet-body h3::after {
+  content: "----------------------------------------------------------------------------------------------------";
+  display: block; margin-top: 12px; overflow: hidden; white-space: nowrap;
+  letter-spacing: 1.5px; font-weight: 400;
+}
+@media (max-width: 639px) { .sheet-body h3 { font-size: 12px; margin-bottom: 16px; } }
+
+/* bullets everywhere: * for main points, - for sub-points (plain typed characters),
+   set a little off the left margin, with the text sitting right up against the marker */
+.sheet-body li { padding-left: 1.9ch; text-indent: -1.2ch; }
+.sheet-body li::before, .sheet-body.bullets li::before {
+  content: "*"; display: inline-block; width: 1.2ch;
+  border: 0; background: none; border-radius: 0; height: auto;
+  margin-right: 0; vertical-align: baseline;
+}
+.sheet-body li.sub::before, .sheet-body.bullets li.sub::before { content: "-"; }
+
+/* paragraphs within folders: the gap between them equals the page margin */
+.sheet-body > .p { margin-bottom: 32px; }
+.sheet-body > .p > p { margin: 0; }
+@media (max-width: 639px) { .sheet-body > .p { margin-bottom: 16px; } }
+
+/* after a bullet list, the same margin before the next paragraph or heading */
+.sheet-body ul { margin-bottom: 32px; }
+@media (max-width: 639px) { .sheet-body ul { margin-bottom: 16px; } }
