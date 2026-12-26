@@ -155,7 +155,7 @@ button { font: inherit; color: inherit; }
 
 .sheet-label h2 {
   margin: 0 0 1.9em; font-weight: 400;
-  font-size: 12.5px; letter-spacing: 0.02em;
+  font-size: 12px; letter-spacing: 0.02em;
 }
 .sheet-body {
   font-size: clamp(1.25rem, 2.2vw, 1.75rem);
@@ -169,13 +169,7 @@ button { font: inherit; color: inherit; }
   margin: 2em 0 0.6em; opacity: 0.75;
 }
 .sheet-body ul { list-style: none; margin: 0 0 0.6em; padding: 0; }
-.sheet-body li { padding-left: 2ch; text-indent: -2ch; }
-.sheet-body li::before {
-  content: ""; display: inline-block; box-sizing: border-box; width: 0.46em; height: 0.46em;
-  margin-right: calc(2ch - 0.46em); vertical-align: 0.14em; border-radius: 50%;
-  border: 1.25px solid currentColor; background: currentColor;
-}
-.sheet-body li.sub::before { background: none; }
+/* bullet markers and their indent live in ONE place, further down (search "bullets everywhere") */
 .img { margin: 1.2em 0 1em; }
 .img-block, .img img { display: block; width: min(100%, 560px); aspect-ratio: 16 / 10; object-fit: cover; }
 .caption { display: block; font-size: 12px; letter-spacing: 0.02em; margin-top: 0.6em; opacity: 0.8; }
@@ -218,7 +212,7 @@ button { font: inherit; color: inherit; }
 .tbtn {
   position: relative; display: inline-block;
   background: none; border: 0; padding: 10px 4px; margin: 0;
-  font-family: var(--type); font-size: 13px; letter-spacing: 0.02em;
+  font-family: var(--type); font-size: 12px; letter-spacing: 0.02em;
   color: inherit; cursor: pointer; text-decoration: none;
 }
 .sheet-body .tbtn { font-size: inherit; }
@@ -373,9 +367,10 @@ button { font: inherit; color: inherit; }
 .sheet-body { height: 100%; column-width: 100vw; column-count: 1; column-fill: auto; }
 .sheet-body > * { break-inside: avoid-column; }
 .sheet-body > .p { break-inside: auto; }
-/* lists carry on to the next page between bullets, never inside one; headings stay with what follows */
+/* lists and their bullets flow freely across pages, so each page fills to the bottom
+   instead of pushing a whole bullet down and leaving a gap; headings stay with what follows */
 .sheet-body > :has(> ul) { break-inside: auto; }
-.sheet-body li { break-inside: avoid-column; }
+.sheet-body li { break-inside: auto; orphans: 1; widows: 1; }
 .sheet-body > :has(> h3) { break-after: avoid-column; }
 .img-block, .img img { max-height: 40vh; }
 
@@ -383,7 +378,7 @@ button { font: inherit; color: inherit; }
 
 /* contact details: label / link rows between thin rules */
 /* contact lines read as plain body copy: "Email: …" and "LinkedIn: …" on their own lines */
-.contacts { margin: 1em 0 0; }
+.contacts { margin: 0; }
 .contacts p { margin: 0; overflow-wrap: anywhere; }
 .contacts a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 
@@ -449,7 +444,7 @@ button { font: inherit; color: inherit; }
 /* phones: the open folder's page is half the screen, so keep its margins tight
    (just clear of [ close ] at the top and the pager at the bottom) */
 @media (max-width: 639px) {
-  .fv-pages .sheet-scroll, .fv-measure .sheet-scroll { padding: 24px 16px 52px; }
+  .fv-pages .sheet-scroll, .fv-measure .sheet-scroll { padding: 19px 13px 52px; }
   .fv-pages .sheet-body:has(.cite), .fv-measure .sheet-body:has(.cite) { line-height: 1.4; }
 }
 
@@ -497,7 +492,7 @@ html.dark {
 .sheet-body, .sheet-body p, .sheet-body li, .contacts, .cite {
   font-family: "Martian Mono", ui-monospace, Menlo, monospace; font-weight: 400;
 }
-.sheet-body { font-size: 14px !important; line-height: 1.85; }
+.sheet-body { font-size: 12px !important; line-height: 1.85; }
 .contacts, .cite { font-size: 1em; }
 .sheet-body strong { font-weight: 700; }
 @media (max-width: 639px) { .sheet-body { font-size: 12px !important; } }
@@ -506,7 +501,7 @@ html.dark {
 /* desktop pages: tighter margins so 18px text has room — just clear of [ close ] above
    and the page buttons below */
 @media (min-width: 640px) {
-  .fv-pages .sheet-scroll, .fv-measure .sheet-scroll { padding: 32px 32px 80px; }
+  .fv-pages .sheet-scroll, .fv-measure .sheet-scroll { padding: 22px 22px 80px; }
 }
 .sheet-body .cite-name { font-weight: 400; }
 
@@ -564,8 +559,8 @@ html.dark {
   letter-spacing: 0; margin: 0 0 0.6em;
 }
 @media (max-width: 639px) { .sheet-body h3 { font-size: var(--tab-fs, 12px); } }
-/* a second section on the same page starts with a little more space */
-.sheet-body > :is(.p, :has(> ul)) + :has(> h3) { padding-top: 0.8em; }
+/* a second section on the same page is separated by the same one-margin gap as everything else */
+.sheet-body > :is(.p, :has(> ul)) + :has(> h3) { padding-top: 0; }
 
 /* images and animations sit straight on the page with transparent backgrounds; only
    full-bleed screenshots (no transparency of their own) get the var(--stroke) outline */
@@ -610,7 +605,7 @@ html.dark {
 .sheet-body > :not(.figs) ~ .figs.wide, .sheet-body > .figs.wide { width: 100%; }
 @media (max-width: 639px) { .sheet-body { --fig-share: 34cqh; } .sheet-body > :not(.figs) ~ .figs { margin-top: 24px; } }
 /* phones: captions under narrow images wrap within the image's width */
-@media (max-width: 639px) { .fig .caption { font-size: 10px; overflow-wrap: anywhere; hyphens: none; -webkit-hyphens: none; } }
+@media (max-width: 639px) { .fig .caption { font-size: 12px; overflow-wrap: anywhere; hyphens: none; -webkit-hyphens: none; } }
 
 /* {{fill}}: the page stacks its text and lets the images take the rest of the height,
    as large as fits (by height and by width), centred */
@@ -668,14 +663,6 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
   .contacts a { letter-spacing: -0.035em; } /* keeps the LinkedIn address on one line */
 }
 
-/* Resume lists: solid bullets, open ones for indented points (drawn, so both match in size) */
-.sheet-body.bullets li::before {
-  content: ""; display: inline-block; box-sizing: border-box; width: 0.46em; height: 0.46em;
-  margin-right: calc(2ch - 0.46em); vertical-align: 0.14em; border-radius: 50%;
-  border: 1.25px solid currentColor; background: currentColor;
-}
-.sheet-body.bullets li.sub::before { background: none; }
-
 /* Light / Dark: the one in use is full black (or white), the other is grey */
 .theme-toggle button.on { text-decoration: none; }
 .theme-toggle button { transition: opacity 150ms linear; }
@@ -692,8 +679,8 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 
 /* a phone the visitor scrolls: the status bar and buttons stay put, the tabs stick beneath them */
 .phone {
-  box-sizing: border-box; padding: 2.6%; border-radius: 13.5% / 6.6%;
-  background: #0a0a0a; box-shadow: 0 0 0 1.5px #8e8e93;
+  box-sizing: border-box; padding: 3.4%; border-radius: 13.5% / 6.6%;
+  background: var(--bg); box-shadow: inset 0 0 0 var(--stroke) var(--ink);
 }
 .phone-screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 11.5% / 5.5%; container-type: size; background: #171c1e; }
 .phone-view { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; outline: none; }
@@ -801,35 +788,33 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
   .figs.fill .fig.portrait { height: 100%; width: auto; max-width: 100%; aspect-ratio: var(--ar); }
 }
 
-/* page titles inside folders: Martian Mono, all caps, at the body copy's weight and size */
+/* page titles inside folders: Martian Mono, all caps, at the body copy's weight, size and
+   line spacing (no underline / divider beneath) */
 .sheet-body h3 {
+  display: inline-block;
   font-family: "Martian Mono", ui-monospace, Menlo, monospace;
-  font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: uppercase;
-  margin: 0 0 32px;
+  font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 1.85; text-transform: uppercase;
+  margin: 0 0 14.3px;
 }
-/* the divider under a title: a full row of hyphens, as if typed on a typewriter (gaps and all) */
-.sheet-body h3::after {
-  content: "----------------------------------------------------------------------------------------------------";
-  display: block; margin-top: 12px; overflow: hidden; white-space: nowrap;
-  letter-spacing: 1.5px; font-weight: 400;
-}
-@media (max-width: 639px) { .sheet-body h3 { font-size: 12px; margin-bottom: 16px; } }
+@media (max-width: 639px) { .sheet-body h3 { font-size: 12px; margin-bottom: 5px; } }
 
-/* bullets everywhere: * for main points, - for sub-points (plain typed characters),
-   set a little off the left margin, with the text sitting right up against the marker */
-.sheet-body li { padding-left: 1.9ch; text-indent: -1.2ch; }
+/* bullets everywhere: * for main points, - for sub-points (plain typed characters).
+   Hanging indent via a negative-margin marker (not text-indent, which double-counts the
+   inline-block here): the * sits exactly on the body paragraphs' left edge, text hangs after it. */
+.sheet-body li { padding-left: 1.9ch; text-indent: 0; }
 .sheet-body li::before, .sheet-body.bullets li::before {
-  content: "*"; display: inline-block; width: 1.2ch;
+  content: "*"; display: inline-block; width: 1.9ch; margin-left: -1.9ch;
   border: 0; background: none; border-radius: 0; height: auto;
   margin-right: 0; vertical-align: baseline;
 }
 .sheet-body li.sub::before, .sheet-body.bullets li.sub::before { content: "-"; }
 
-/* paragraphs within folders: the gap between them equals the page margin */
-.sheet-body > .p { margin-bottom: 32px; }
-.sheet-body > .p > p { margin: 0; }
-@media (max-width: 639px) { .sheet-body > .p { margin-bottom: 16px; } }
+/* paragraphs within folders: every paragraph starts on a new line, with the one
+   page-margin gap between it and whatever follows (another paragraph, a list, a heading) */
+.sheet-body > .p { margin-bottom: 14.3px; }
+.sheet-body > .p > p { margin: 0; text-indent: 0; }
+@media (max-width: 639px) { .sheet-body > .p { margin-bottom: 5px; } }
 
 /* after a bullet list, the same margin before the next paragraph or heading */
-.sheet-body ul { margin-bottom: 32px; }
-@media (max-width: 639px) { .sheet-body ul { margin-bottom: 16px; } }
+.sheet-body ul { margin-bottom: 14.3px; }
+@media (max-width: 639px) { .sheet-body ul { margin-bottom: 5px; } }

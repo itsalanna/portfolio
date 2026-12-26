@@ -696,7 +696,7 @@ export function FileView({
                     </button>
                   ) : (
                     <button className="tbtn" onClick={startOver} aria-label="Start over from the first page">
-                      [ start over ↺ ]
+                      [ {"<"} start over ]
                     </button>
                   )}
                 </div>
