@@ -837,14 +837,19 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 html:has(.cs2) { height: auto; }
 html:has(.cs2) body { overflow: auto; height: auto; }
 
+/* v2 case study: a plain-typewriter document — one font (Martian Mono),
+   one size, pure black on light / pure white on dark, no eyebrow labels,
+   only symbols a typewriter has. */
 .cs2 {
   --measure: 44rem;
   position: relative;
   min-height: 100%;
-  background: var(--bg); color: var(--ink);
+  background: var(--bg); color: #000;
   padding: 0 28px 96px;
-  font-family: var(--type);
+  font-family: "Martian Mono", ui-monospace, Menlo, monospace;
+  font-size: 13px; font-weight: 400; line-height: 1.85;
 }
+html.dark .cs2 { color: #fff; }
 .cs2 > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
 .cs2 a { color: inherit; }
 .cs2-deck a, .cs2-p a, .cs2-list:not(.links) a {
@@ -852,119 +857,104 @@ html:has(.cs2) body { overflow: auto; height: auto; }
 }
 
 .cs2-nav {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 22px 0; font-size: 13px;
-  border-bottom: var(--stroke) solid color-mix(in srgb, var(--ink) 15%, transparent);
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 22px 0;
+  border-bottom: var(--stroke) solid currentColor;
 }
 .cs2-back {
-  display: inline-flex; align-items: center; gap: 0.6ch;
-  color: inherit; text-decoration: none; opacity: 0.7;
-  transition: opacity 180ms var(--ease-out);
+  display: inline-flex; align-items: baseline; gap: 0.6ch;
+  color: inherit; text-decoration: none;
 }
-.cs2-back:hover { opacity: 1; }
-.cs2-back svg { stroke-width: var(--stroke); }
-.cs2-tag {
-  font-family: var(--head); text-transform: uppercase; letter-spacing: 0.08em;
-  font-size: 12px; opacity: 0.55;
-}
+.cs2-tag { font-family: inherit; }
 
-.cs2-hero { padding: 56px 0 8px; }
-.cs2-eyebrow {
-  font-family: var(--head); text-transform: uppercase; letter-spacing: 0.12em;
-  font-size: 13px; opacity: 0.6; margin: 0 0 20px;
-}
+.cs2-hero { padding: 48px 0 8px; }
 .cs2-title {
-  font-family: var(--head); font-weight: 700; text-transform: uppercase;
-  line-height: 0.98; font-size: clamp(42px, 7.5vw, 76px); letter-spacing: 0;
+  font-family: inherit; font-weight: 400; text-transform: uppercase;
+  line-height: 1.85; font-size: 13px; letter-spacing: 0;
   margin: 0;
 }
 .cs2-deck {
-  font-family: var(--type); font-weight: 500;
-  font-size: clamp(18px, 2.4vw, 22px); line-height: 1.5;
-  margin: 26px 0 0; max-width: 34rem;
+  font-family: inherit; font-weight: 400;
+  font-size: 13px; line-height: 1.85;
+  margin: 16px 0 0; max-width: none;
 }
 
 .cs2-glance {
-  border-top: var(--stroke) solid var(--ink);
-  border-bottom: var(--stroke) solid var(--ink);
-  padding: 22px 0; margin: 48px auto 8px;
+  border-top: var(--stroke) solid currentColor;
+  border-bottom: var(--stroke) solid currentColor;
+  padding: 18px 0; margin: 40px auto 8px;
 }
-.cs2-glance-label {
-  font-family: var(--head); text-transform: uppercase; letter-spacing: 0.1em;
-  font-size: 12px; opacity: 0.55; margin: 0 0 16px;
-}
-.cs2-glance dl { margin: 0; display: grid; gap: 16px 36px;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-.cs2-glance-row { display: flex; flex-direction: column; gap: 4px; }
-.cs2-glance dt {
-  font-family: var(--head); text-transform: uppercase; letter-spacing: 0.06em;
-  font-size: 11px; opacity: 0.5;
-}
-.cs2-glance dd { margin: 0; font-family: var(--type); font-weight: 500; font-size: 15px; }
+.cs2-glance-label { display: none; }
+.cs2-glance dl { margin: 0; display: block; }
+.cs2-glance-row { display: block; margin-bottom: 4px; }
+.cs2-glance dt { display: inline; font-family: inherit; font-weight: 400; font-size: 13px; }
+.cs2-glance dt::after { content: ": "; white-space: pre; }
+.cs2-glance dd { display: inline; margin: 0; font-family: inherit; font-weight: 400; font-size: 13px; }
 
 .cs2-body { padding-top: 8px; }
 .cs2-body > :first-child { margin-top: 0; }
 .cs2-h {
-  font-family: var(--head); font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.01em; font-size: clamp(22px, 3vw, 30px); line-height: 1.08;
-  margin: 72px 0 20px;
+  font-family: inherit; font-weight: 400; text-transform: uppercase;
+  letter-spacing: 0; font-size: 13px; line-height: 1.85;
+  margin: 40px 0 10px;
 }
 .cs2-h a { text-decoration: none; }
 .cs2-p {
-  font-family: "Martian Mono", ui-monospace, Menlo, monospace; font-weight: 400;
-  font-size: 13px; line-height: 1.95; margin: 0 0 18px; white-space: pre-line;
+  font-family: inherit; font-weight: 400;
+  font-size: 13px; line-height: 1.85; margin: 0 0 16px; white-space: pre-line;
 }
 .cs2-list {
-  list-style: none; padding: 0; margin: 0 0 18px;
-  font-family: "Martian Mono", ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.85;
+  list-style: none; padding: 0; margin: 0 0 16px;
+  font-family: inherit; font-size: 13px; line-height: 1.85;
 }
-.cs2-list li { position: relative; padding-left: 1.9ch; margin-bottom: 12px; }
+.cs2-list li { position: relative; padding-left: 1.9ch; margin-bottom: 6px; }
 .cs2-list li::before { content: "*"; position: absolute; left: 0; }
 .cs2-list li.sub { margin-left: 2ch; }
 .cs2-list li.sub::before { content: "-"; }
 .cs2-list.links li::before { content: none; }
 .cs2-list.links li { padding-left: 0; }
 
-/* figures sit a touch wider than the text measure */
-.cs2-figs { max-width: 52rem; margin: 36px auto 10px; }
+/* figures sit a touch wider than the text measure; images keep their own ratio */
+.cs2-figs { max-width: 52rem; margin: 28px auto 8px; }
 .cs2-figs.multi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; align-items: start; }
 .cs2-fig { margin: 0; }
-.cs2-fig img {
+/* only standalone screenshots (direct children) get the responsive clamp;
+   images inside the phone/laptop mocks keep their own precise sizing */
+.cs2-fig > img {
   display: block; max-width: 100%; height: auto; max-height: 90vh; width: auto;
-  margin-inline: auto; border-radius: 2px;
+  margin-inline: auto;
 }
-.cs2-fig img.framed { box-shadow: 0 0 0 var(--stroke) var(--ink); }
-.cs2-img-block { width: 100%; aspect-ratio: 16 / 9; border-radius: 2px; }
+.cs2-fig > img.framed { box-shadow: 0 0 0 var(--stroke) currentColor; }
+.cs2-img-block { width: 100%; aspect-ratio: 16 / 9; }
 /* scrollable phone / laptop mocks keep a device-sized width, centred */
 .cs2-fig:has(> .phone) { max-width: 320px; margin-inline: auto; }
 .cs2-fig:has(> .mock) { max-width: min(100%, 760px); margin-inline: auto; }
 .cs2-fig figcaption, .cs2-ba figcaption {
-  font-family: var(--type); font-size: 12px; opacity: 0.6; margin-top: 12px; text-align: center;
+  font-family: inherit; font-size: 13px; margin-top: 10px; text-align: center;
 }
 
 /* before / after: one device shown at a time, with a switch */
-.cs2-ba { max-width: 320px; margin: 40px auto 10px; }
+.cs2-ba { max-width: 320px; margin: 32px auto 8px; }
 .cs2-ba-face.off { display: none; }
 .cs2-ba-switch {
   display: flex; gap: 0.7ch; justify-content: center; align-items: baseline;
-  margin-top: 18px; font-family: var(--type); font-size: 14px;
+  margin-top: 14px; font-family: inherit; font-size: 13px;
 }
-.cs2-ba-switch button { background: none; border: 0; cursor: pointer; opacity: 0.45; padding: 2px; }
-.cs2-ba-switch button.on { opacity: 1; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: var(--stroke); }
-.cs2-ba-switch span { opacity: 0.3; }
+.cs2-ba-switch button { background: none; border: 0; cursor: pointer; padding: 2px; color: inherit; font: inherit; }
+.cs2-ba-switch button.on { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: var(--stroke); }
 
-.cs2-cite { border-left: 2px solid var(--ink); margin: 36px 0; padding: 2px 0 2px 20px; }
-.cs2-cite-name { margin: 0; font-family: var(--type); font-weight: 600; font-size: 16px; }
-.cs2-cite-role { margin: 3px 0 0; opacity: 0.6; font-size: 14px; }
+.cs2-cite { border-left: var(--stroke) solid currentColor; margin: 28px 0; padding: 2px 0 2px 16px; }
+.cs2-cite-name { margin: 0; font-family: inherit; font-weight: 400; font-size: 13px; }
+.cs2-cite-role { margin: 2px 0 0; font-family: inherit; font-size: 13px; }
 
 .cs2-foot {
-  margin-top: 88px; padding-top: 40px; font-size: 14px;
-  border-top: var(--stroke) solid var(--ink);
+  margin-top: 72px; padding-top: 32px; font-size: 13px;
+  border-top: var(--stroke) solid currentColor;
 }
 
 @media (max-width: 639px) {
   .cs2 { padding: 0 18px 72px; }
-  .cs2-hero { padding: 36px 0 4px; }
+  .cs2-hero { padding: 32px 0 4px; }
   .cs2-figs.multi { grid-template-columns: 1fr; }
-  .cs2-h { margin: 52px 0 16px; }
+  .cs2-h { margin: 32px 0 10px; }
 }

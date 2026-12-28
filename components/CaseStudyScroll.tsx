@@ -19,7 +19,7 @@ import ScrollMock, { hasMock } from "./ScrollMock";
 import StorePhone from "./StorePhone";
 
 /** **bold** and [links](https://…) inside a line */
-function rich(text: string, arrow = false) {
+function rich(text: string) {
   return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g).map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
     const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
@@ -27,11 +27,6 @@ function rich(text: string, arrow = false) {
       return (
         <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer">
           {link[1]}
-          {arrow && (
-            <svg className="out-arrow" viewBox="0 0 10 10" aria-hidden="true">
-              <path d="M1.2 8.8 8.6 1.4M2.6 1.4h6v6" />
-            </svg>
-          )}
         </a>
       );
     return part;
@@ -78,7 +73,7 @@ function Lightbox({ z, onClose }: { z: NonNullable<Zoom>; onClose: () => void })
         {z.caption && <figcaption>{z.caption}</figcaption>}
       </motion.figure>
       <button type="button" className="lightbox-close" onClick={onClose} aria-label="Close">
-        ✕
+        x
       </button>
     </motion.div>
   );
@@ -123,7 +118,7 @@ export default function CaseStudyScroll({ doc }: { doc: FileDoc }) {
   const [zoom, setZoom] = useState<Zoom>(null);
   const onZoom = useCallback((z: NonNullable<Zoom>) => setZoom(z), []);
 
-  const { deck, meta, body, eyebrow } = useMemo(() => {
+  const { deck, meta, body } = useMemo(() => {
     const all = doc.pages.flat();
     let deck: string | null = null;
     let meta: { label: string; value: string }[] = [];
@@ -145,10 +140,7 @@ export default function CaseStudyScroll({ doc }: { doc: FileDoc }) {
       }
       body.push(b);
     });
-    const company = meta.find((m) => /company/i.test(m.label))?.value;
-    const date = meta.find((m) => /date|time|year/i.test(m.label))?.value;
-    const eyebrow = [company, date].filter(Boolean).join("  ·  ");
-    return { deck, meta, body, eyebrow };
+    return { deck, meta, body };
   }, [doc]);
 
   const renderBlock = (b: Block, key: number) => {
@@ -162,7 +154,7 @@ export default function CaseStudyScroll({ doc }: { doc: FileDoc }) {
       case "h":
         return (
           <h2 key={key} className="cs2-h">
-            {rich(b.text, true)}
+            {rich(b.text)}
           </h2>
         );
       case "list":
@@ -170,7 +162,7 @@ export default function CaseStudyScroll({ doc }: { doc: FileDoc }) {
           <ul key={key} className={`cs2-list ${b.items.every((it) => /^\[[^\]]+\]\([^)]+\)$/.test(it)) ? "links" : ""}`}>
             {b.items.map((it) => (
               <li key={it} className={it.startsWith("  ") ? "sub" : undefined}>
-                {rich(it.trim(), /^\[[^\]]+\]\([^)]+\)$/.test(it))}
+                {rich(it.trim())}
               </li>
             ))}
           </ul>
@@ -240,16 +232,13 @@ export default function CaseStudyScroll({ doc }: { doc: FileDoc }) {
     <main className={`cs2 ${isDark(doc.color) ? "on-dark" : ""}`}>
       <nav className="cs2-nav">
         <Link href="/v2" className="cs2-back">
-          <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
-            <path d="M6.5 1 2 5l4.5 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
+          <span aria-hidden="true">&lt;</span>
           All projects
         </Link>
         <span className="cs2-tag">{doc.comingSoon ? "Coming soon" : doc.prefix}</span>
       </nav>
 
       <header className="cs2-hero">
-        {eyebrow && <p className="cs2-eyebrow">{eyebrow}</p>}
         <h1 className="cs2-title">{doc.title}</h1>
         {deck && <p className="cs2-deck">{rich(deck)}</p>}
       </header>
@@ -272,9 +261,7 @@ export default function CaseStudyScroll({ doc }: { doc: FileDoc }) {
 
       <footer className="cs2-foot">
         <Link href="/v2" className="cs2-back">
-          <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
-            <path d="M6.5 1 2 5l4.5 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
+          <span aria-hidden="true">&lt;</span>
           Back to all projects
         </Link>
       </footer>
