@@ -380,7 +380,13 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
                   <div className="contacts">
                     {s.email && (
                       <p>
-                        Email: <a href={`mailto:${s.email}`}>{s.email}</a>
+                        Email:{" "}
+                        <a href={`mailto:${s.email}`}>
+                          {s.email}
+                          <svg className="out-arrow" viewBox="0 0 10 10" aria-hidden="true">
+                            <path d="M1.2 8.8 8.6 1.4M2.6 1.4h6v6" />
+                          </svg>
+                        </a>
                       </p>
                     )}
                     {s.linkedin && (
@@ -388,6 +394,9 @@ function SheetBody({ s, animate, labelId, measure }: { s: Sheet; animate: boolea
                         LinkedIn:{" "}
                         <a href={`https://www.${s.linkedin}`} target="_blank" rel="noopener noreferrer">
                           {s.linkedin}
+                          <svg className="out-arrow" viewBox="0 0 10 10" aria-hidden="true">
+                            <path d="M1.2 8.8 8.6 1.4M2.6 1.4h6v6" />
+                          </svg>
                         </a>
                       </p>
                     )}

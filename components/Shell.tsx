@@ -86,7 +86,12 @@ const counter = (m: DOMMatrix) => {
 export default function Shell({ files }: { files: FileDoc[] }) {
   const pathname = usePathname();
   const router = useRouter();
-  const target = useMemo(() => fileForPath(files, pathname), [files, pathname]);
+  // second design option: the box lives at /v2, where a folder opens a full-page
+  // scrolling case study (/v2/work/slug) instead of the folder spread. The live
+  // experience ("/", "/work/*", "/about") is untouched.
+  const v2 = pathname.startsWith("/v2");
+  const v2Study = pathname.startsWith("/v2/work/");
+  const target = useMemo(() => (v2 ? null : fileForPath(files, pathname)), [files, pathname, v2]);
 
   const [vp, setVp] = useState<{ w: number; h: number } | null>(null);
   const [reduced, setReduced] = useState(false);
@@ -430,12 +435,18 @@ export default function Shell({ files }: { files: FileDoc[] }) {
   const open = useCallback(
     (slug: string) => {
       const f = files.find((x) => x.slug === slug);
-      if (!f || phase !== "closed") return;
+      if (!f) return;
+      if (v2) {
+        // open the scrolling case study; non-work folders keep their normal route
+        router.push(f.compartment === "work" ? `/v2/work/${slug}` : f.route);
+        return;
+      }
+      if (phase !== "closed") return;
       fromBox.current = true;
       setTouched(true);
       router.push(f.route, { scroll: false });
     },
-    [files, phase, router]
+    [files, phase, router, v2]
   );
 
   const close = useCallback(() => {
@@ -480,6 +491,9 @@ export default function Shell({ files }: { files: FileDoc[] }) {
   }, [files]);
 
   const busy = phase !== "closed" && phase !== "open";
+
+  // on a scrolling case-study page the box is not shown; that page covers the viewport
+  if (v2Study) return null;
 
   return (
     <>
