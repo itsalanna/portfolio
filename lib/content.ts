@@ -76,7 +76,8 @@ function parseBlocks(src: string): Block[] {
             const flags = (m![5] || "").trim().split(/\s+/).filter(Boolean);
             const scroll = flags.includes("scroll");
             const bare = flags.includes("bare");
-            const base = { caption: hideCaption ? m![1].slice(1) : m![1], hideCaption, src: m![2], ar: +m![3] / +m![4], bare };
+            const windowed = flags.includes("window");
+            const base = { caption: hideCaption ? m![1].slice(1) : m![1], hideCaption, src: m![2], ar: +m![3] / +m![4], bare, window: windowed };
             if (scroll) return { ...base, opaque: false, scroll };
             return { ...base, opaque: bare ? false : isOpaque(m![2]) };
           }),

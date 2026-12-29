@@ -15,7 +15,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Block, FileDoc, isDark } from "@/lib/types";
-import ScrollMock, { hasMock } from "./ScrollMock";
+import ScrollMock, { hasMock, keepScrollKeys } from "./ScrollMock";
 import StorePhone from "./StorePhone";
 
 /** **bold** and [links](https://…) inside a line */
@@ -371,8 +371,16 @@ export default function CaseStudyScroll({
         return (
           <div key={key} className={`cs2-figs ${b.items.length > 1 && !b.frames ? "multi" : ""} ${b.frames ? "cs2-frames" : ""}`}>
             {b.items.map((f) => (
-              <figure key={f.src} className={`cs2-fig ${f.scroll ? (f.ar < 1 ? "cs2-phone" : "cs2-wide") : ""}`} style={{ "--ar": f.ar } as React.CSSProperties}>
-                {f.scroll ? (
+              <figure key={f.src} className={`cs2-fig ${f.window ? "cs2-win" : f.scroll ? (f.ar < 1 ? "cs2-phone" : "cs2-wide") : ""}`} style={{ "--ar": f.ar } as React.CSSProperties}>
+                {f.window ? (
+                  // a fixed desktop-height window: the full screen sits inside and the visitor scrolls it
+                  <div className="cs2-scrollwin">
+                    <div className="cs2-scrollwin-view" tabIndex={0} role="region" aria-label={f.caption} onKeyDown={keepScrollKeys}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={f.src} alt={f.caption} draggable={false} />
+                    </div>
+                  </div>
+                ) : f.scroll ? (
                   hasMock(f.src) ? (
                     <ScrollMock src={f.src} label={f.caption} onEnlarge={() => onZoom({ src: f.src, caption: f.hideCaption ? "" : f.caption, scroll: true, ar: f.ar })} />
                   ) : (
@@ -496,7 +504,9 @@ export default function CaseStudyScroll({
       {/* mobile-only breadcrumb: "Index / [title]" pinned to the top on scroll
           (the left rail is hidden at this width) */}
       <nav className="cs2-crumbs" aria-label="Breadcrumb">
-        <Link href={indexHref}>Index</Link>
+        <Link href={indexHref} className="cs2-crumbs-back">
+          <span aria-hidden="true">&lt;</span> Index
+        </Link>
         <span className="cs2-crumbs-sep" aria-hidden="true">/</span>
         <span className="cs2-crumbs-here" aria-current="page">{doc.title}</span>
       </nav>
@@ -518,7 +528,7 @@ export default function CaseStudyScroll({
         {others && others.length > 0 && (
           <div className="cs2-more" ref={moreRef}>
             <button type="button" className="cs2-more-btn" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)}>
-              {moreOpen ? "-" : "+"} More pages
+              {moreOpen ? "- Less pages" : "+ More pages"}
             </button>
             {moreOpen && (
               <ul className="cs2-more-list">

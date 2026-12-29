@@ -498,8 +498,12 @@ html.pink {
 .hint { bottom: 44px; }
 @media (max-width: 639px) {
   /* stack the copyright and the Light / Dark / Pink modes so the modes get their
-     own line instead of running off the edge of the screen */
-  .theme-toggle { left: 16px; bottom: 10px; flex-direction: column; align-items: flex-start; gap: 6px; }
+     own line instead of running off the edge of the screen; a tight line-height
+     gap between them. "body" keeps these ahead of the later .theme-toggle rules. */
+  body .theme-toggle { left: 16px; bottom: 10px; flex-direction: column; align-items: flex-start; gap: 2px; }
+  /* the © glyph sits a little inside its cell; nudge the copyright left so it lines
+     up with the sun icon that leads the modes row below it */
+  body .theme-toggle .copyright { margin-left: -6.9px; }
   .hint { bottom: 40px; }
 }
 .sheet-body h3 { font-family: var(--head); font-weight: 700; }
@@ -1137,6 +1141,20 @@ html:has(.cs2) .theme-toggle { display: none; }
 
 .cs2-fig.cs2-phone { flex: 0 0 auto; width: 240px; max-width: 100%; }
 .cs2-fig.cs2-wide { flex: 0 0 auto; width: 560px; max-width: 100%; }
+
+/* a desktop screen cropped to a viewport-height window the visitor scrolls */
+.cs2-fig.cs2-win { width: 100%; }
+.cs2-scrollwin {
+  width: 100%; aspect-ratio: 16 / 10;
+  border: var(--stroke) solid var(--box-line); border-radius: 12px;
+  overflow: hidden; background: var(--paper-white);
+}
+.cs2-scrollwin-view {
+  height: 100%; overflow-y: auto; overscroll-behavior: contain; outline: none;
+  border-radius: inherit;
+}
+.kbd .cs2-scrollwin-view:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.cs2-scrollwin-view img { display: block; width: 100%; height: auto; }
 /* about/resume photo: smaller, left-aligned with the text column */
 .cs2-page .cs2-figs { align-items: flex-start; }
 .cs2-page .cs2-fig > img { max-width: 260px; max-height: none; margin-inline: 0; }
@@ -1160,13 +1178,13 @@ html:has(.cs2) .theme-toggle { display: none; }
   font-family: inherit; font-weight: 400; text-transform: uppercase;
   letter-spacing: 0; font-size: 17px; line-height: 1.85; margin: 0;
 }
-/* references: equal breathing room above every quote, with a dashed rule between
-   consecutive quotes. the margin sits above each section and the rule's padding
-   below it match, so the line falls midway with identical space on both sides. */
-.cs2-sec:has(.cs2-refhead) { margin-top: calc(var(--cs2-gap) * 1.9); }
+/* references: one even gap everywhere, so name → quote → dashed rule → next name
+   all sit the same distance apart. the gap above a quote and the rule's padding
+   below it both equal --cs2-gap, matching the name-to-quote gap inside a section. */
+.cs2-sec:has(.cs2-refhead) { margin-top: var(--cs2-gap); }
 .cs2-sec:has(.cs2-refhead) + .cs2-sec:has(.cs2-refhead) {
   border-top: var(--stroke) dashed currentColor;
-  padding-top: calc(var(--cs2-gap) * 1.9);
+  padding-top: var(--cs2-gap);
 }
 
 /* "+ More pages": a plain button that reveals a list of the other folders to jump to */
