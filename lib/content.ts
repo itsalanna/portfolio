@@ -88,6 +88,7 @@ function parseBlocks(src: string): Block[] {
         return { kind: "list", dots: true, items: lines.slice(1).map((l) => l.slice(2)) };
       if (b.startsWith("### ")) return { kind: "sub", text: b.slice(4) };
       if (b.startsWith("## ")) return { kind: "h", text: b.slice(3) };
+      if (b.startsWith("# ")) return { kind: "part", text: b.slice(2) };
       // "- item"; "  - item" is a sub-item, kept with its indent so the page can nest it
       if (b.split("\n").every((l) => /^(  )?- /.test(l)))
         return { kind: "list", items: b.split("\n").map((l) => (l.startsWith("- ") ? l.slice(2) : "  " + l.slice(4))) };

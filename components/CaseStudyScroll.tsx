@@ -209,7 +209,7 @@ export default function CaseStudyScroll({
     const gs: { id: string; label: string; idxs: number[] }[] = [];
     let cur = { id: introId, label: intro ?? "", idxs: [] as number[] };
     body.forEach((b, i) => {
-      if (b.kind === "h") {
+      if (b.kind === "h" || b.kind === "part") {
         if (cur.idxs.length) gs.push(cur);
         cur = { id: slugify(b.text), label: plain(b.text), idxs: [i] };
       } else if (b.kind === "cite") {
@@ -271,6 +271,14 @@ export default function CaseStudyScroll({
           <h2 key={key} className="cs2-h">
             {rich(b.text)}
           </h2>
+        );
+      case "part":
+        return (
+          <header key={key} className="cs2-banner cs2-part">
+            <div className="cs2-rule" aria-hidden="true" />
+            <h2 className="cs2-banner-title">{rich(b.text)}</h2>
+            <div className="cs2-rule" aria-hidden="true" />
+          </header>
         );
       case "sub":
         return (

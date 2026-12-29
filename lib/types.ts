@@ -13,6 +13,8 @@ export type FileColor =
 export type Block =
   | { kind: "p"; text: string }
   | { kind: "h"; text: string }
+  /** a "#" part title: a large, ruled banner mid-page (e.g. "Resume" on the About page) */
+  | { kind: "part"; text: string }
   /** a "###" subheading, one level below a section heading */
   | { kind: "sub"; text: string }
   | { kind: "list"; items: string[]; /** render as a dot-leader facts block, like the glance */ dots?: boolean }
