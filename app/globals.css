@@ -1056,6 +1056,8 @@ html:has(.cs2) .theme-toggle { display: none; }
 .cs2-fig > img {
   display: block; max-width: 100%; height: auto; max-height: 80vh; width: auto;
   margin-inline: auto;
+  /* every standalone image is outlined with the same hairline stroke */
+  box-shadow: 0 0 0 var(--stroke) currentColor;
 }
 .cs2-fig > img.framed { box-shadow: 0 0 0 var(--stroke) currentColor; }
 .cs2-fig > img.bare { border-radius: 12px; }
@@ -1125,12 +1127,33 @@ html:has(.cs2) .theme-toggle { display: none; }
   box-shadow: 0 0 0 var(--stroke) currentColor;
 }
 .cs2-annot-img { display: block; width: 100%; height: auto; cursor: zoom-in; }
-/* the detail cards and the full-screen mocks carry no outline */
-.cs2-annot.card .cs2-annot-media,
-.cs2-annot.tall .cs2-annot-media { box-shadow: none; }
-/* tall full screens: the screen's own status bar stays pinned on a white bar (a static
-   header image) while the rest of the screen scrolls in the window beneath it */
-.cs2-annot.tall .cs2-annot-media { display: flex; flex-direction: column; height: 560px; }
+/* tall full screens read as a simple phone: an outer body outline and an inner screen outline,
+   two concentric rounded rectangles. the status bar (a static header image) stays pinned at the
+   top of the screen while the rest of the shot scrolls beneath it */
+/* two concentric rounded rectangles: a uniform 10px bezel all around, and an inner radius
+   10px tighter than the outer so the corners stay parallel */
+.cs2-annot.tall .cs2-annot-media {
+  display: flex; flex-direction: column; height: 600px;
+  overflow: visible; padding: 10px; border-radius: 42px;
+  background: var(--paper-white);
+}
+.cs2-annot.tall .cs2-annot-screen {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+  border-radius: 32px; overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 var(--stroke) currentColor;
+}
+/* a shorter screen in the same device outline, shown whole (no fixed height, no pinned bar) */
+.cs2-annot.device .cs2-annot-media {
+  overflow: visible; padding: 10px; border-radius: 42px;
+  background: var(--paper-white);
+}
+.cs2-annot.device .cs2-annot-screen {
+  aspect-ratio: var(--ar);
+  border-radius: 32px; overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 var(--stroke) currentColor;
+}
+.cs2-annot.device .cs2-annot-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cs2-annot-pin { flex: 0 0 auto; position: relative; z-index: 2; background: #fff; }
 .cs2-annot-pin-img { display: block; width: 100%; height: auto; }
 .cs2-annot-scroll {
@@ -1145,19 +1168,27 @@ html:has(.cs2) .theme-toggle { display: none; }
 /* a desktop screen cropped to a viewport-height window the visitor scrolls */
 .cs2-fig.cs2-win { width: 100%; }
 .cs2-scrollwin {
+  position: relative;
   width: 100%; aspect-ratio: 16 / 10;
   border: var(--stroke) solid var(--box-line); border-radius: 12px;
   overflow: hidden; background: var(--paper-white);
 }
+/* the screen's top bar, pinned over the scrolling shot (which carries the same bar beneath it) */
+.cs2-scrollwin-bar {
+  position: absolute; top: 0; left: 0; width: 100%; z-index: 2;
+  border-top-left-radius: inherit; border-top-right-radius: inherit; overflow: hidden;
+}
+.cs2-scrollwin-bar img { display: block; width: 100%; height: auto; }
 .cs2-scrollwin-view {
   height: 100%; overflow-y: auto; overscroll-behavior: contain; outline: none;
-  border-radius: inherit;
+  border-radius: inherit; scrollbar-width: none;
 }
+.cs2-scrollwin-view::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .kbd .cs2-scrollwin-view:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .cs2-scrollwin-view img { display: block; width: 100%; height: auto; }
 /* about/resume photo: smaller, left-aligned with the text column */
 .cs2-page .cs2-figs { align-items: flex-start; }
-.cs2-page .cs2-fig > img { max-width: 260px; max-height: none; margin-inline: 0; }
+.cs2-page .cs2-fig > img { max-width: 260px; max-height: none; margin-inline: 0; border-radius: 12px; }
 .cs2-fig figcaption, .cs2-ba figcaption {
   font-family: inherit; font-size: 17px; margin-top: 10px; text-align: center;
 }
@@ -1197,7 +1228,7 @@ html:has(.cs2) .theme-toggle { display: none; }
   text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: var(--stroke);
 }
 .cs2-more-list {
-  list-style: none; margin: 18px 0 0; padding: 0;
+  list-style: none; margin: 18px 0 0; padding: 0 0 0 2ch;
   display: flex; flex-direction: column; gap: 18px;
 }
 .cs2-more-list a {

@@ -45,7 +45,7 @@ function parseBlocks(src: string): Block[] {
       // "{{callouts}}": one phone screen with feature callouts. The image comes first,
       // then "- NN: note" lines, where NN is the % down the image the note points at.
       if (lines[0].trim() === "{{callouts}}") {
-        const im = (lines[1] || "").match(/^!\[(.*)\]\((\/[^)#]+)#(\d+)x(\d+)/);
+        const im = (lines[1] || "").match(/^!\[(.*)\]\((\/[^)#]+)#(\d+)x(\d+)((?: \w+)*)\)/);
         if (im) {
           const notes = lines
             .slice(2)
@@ -53,7 +53,8 @@ function parseBlocks(src: string): Block[] {
             .filter((m): m is RegExpMatchArray => Boolean(m))
             .map((m) => ({ at: +m[1], text: m[2].trim() }));
           const cap = im[1].startsWith("_") ? im[1].slice(1) : im[1];
-          return { kind: "callouts", src: im[2], caption: cap, ar: +im[3] / +im[4], notes };
+          const mock = (im[5] || "").trim().split(/\s+/).includes("mock");
+          return { kind: "callouts", src: im[2], caption: cap, ar: +im[3] / +im[4], mock, notes };
         }
       }
       // "{{frames}}": a vertical stack of pre-framed phone mockups, right-aligned

@@ -227,10 +227,24 @@ export default function CaseStudyScroll({
     // body blocks sit above the first heading
     if (!isPage && intro && (gs.length === 0 || gs[0].id !== introId))
       gs.unshift({ id: introId, label: intro, idxs: [] });
+    // a "page" read with part banners (About & Resume) names its lead content after the
+    // doc title, so the rail can offer it as a landmark alongside each part
+    if (isPage && gs.length && !gs[0].id && body.some((b) => b.kind === "part"))
+      gs[0] = { ...gs[0], id: slugify(doc.title), label: doc.title };
     return gs;
-  }, [body, intro, introId, isPage]);
+  }, [body, intro, introId, isPage, doc.title]);
 
-  const sections = useMemo(() => groups.filter((g) => g.id && g.label).map((g) => ({ id: g.id, text: g.label })), [groups]);
+  // a page split by part banners (About / Resume) lists only those landmarks in the
+  // rail — the lead section plus each part — not every sub-heading beneath them
+  const hasParts = useMemo(() => body.some((b) => b.kind === "part"), [body]);
+  const sections = useMemo(() => {
+    const landmarks = groups.filter((g) => g.id && g.label);
+    if (isPage && hasParts)
+      return landmarks
+        .filter((g) => g.id === slugify(doc.title) || body[g.idxs[0]]?.kind === "part")
+        .map((g) => ({ id: g.id, text: g.label }));
+    return landmarks.map((g) => ({ id: g.id, text: g.label }));
+  }, [groups, isPage, hasParts, body, doc.title]);
 
   // scroll-spy: light the last section whose top has passed the activation line — and,
   // at the very bottom of the page, the final section (which can't reach that line)
@@ -373,8 +387,12 @@ export default function CaseStudyScroll({
             {b.items.map((f) => (
               <figure key={f.src} className={`cs2-fig ${f.window ? "cs2-win" : f.scroll ? (f.ar < 1 ? "cs2-phone" : "cs2-wide") : ""}`} style={{ "--ar": f.ar } as React.CSSProperties}>
                 {f.window ? (
-                  // a fixed desktop-height window: the full screen sits inside and the visitor scrolls it
+                  // a fixed desktop-height window: the screen scrolls inside with its top bar pinned
                   <div className="cs2-scrollwin">
+                    <div className="cs2-scrollwin-bar" aria-hidden="true">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={f.src.replace(/\.png$/, "-top.png")} alt="" draggable={false} />
+                    </div>
                     <div className="cs2-scrollwin-view" tabIndex={0} role="region" aria-label={f.caption} onKeyDown={keepScrollKeys}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={f.src} alt={f.caption} draggable={false} />
@@ -412,10 +430,13 @@ export default function CaseStudyScroll({
         );
       }
       case "callouts": {
-        // tall full screens sit in a fixed-height window; the screen's own status bar + top
-        // nav (a "-top" header image) stays pinned while the rest scrolls. short self-contained
+        // tall full screens sit in a device-outline window that scrolls, with the screen's own
+        // status bar + top nav (a "-top" header image) pinned. `mock` gives that same device
+        // outline to a shorter screen, shown whole with no pinned bar. short self-contained
         // cards (detail grids) render as a single bare image.
         const tall = b.ar < 0.5;
+        const mock = Boolean(b.mock) && !tall;
+        const variant = tall ? "tall" : mock ? "device" : "card";
         const headerSrc = b.src.replace(/\.png$/, "-top.png");
         const zoom = () => onZoom({ src: b.src, caption: b.caption, scroll: false, ar: b.ar });
         const img = (
@@ -438,7 +459,7 @@ export default function CaseStudyScroll({
           />
         );
         return (
-          <figure key={key} className={`cs2-annot ${tall ? "tall" : "card"}`}>
+          <figure key={key} className={`cs2-annot ${variant}`}>
             <div className="cs2-annot-stage">
               <div className="cs2-annot-text">
                 {b.caption && <h3 className="cs2-annot-head cs2-sub">{b.caption}</h3>}
@@ -450,13 +471,21 @@ export default function CaseStudyScroll({
               </div>
               <div className="cs2-annot-media">
                 {tall ? (
-                  <>
+                  // a plain device outline: an outer body frame with a thin bezel, the screen
+                  // (pinned header + scrolling shot) outlined inside it
+                  <div className="cs2-annot-screen">
                     <div className="cs2-annot-pin">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img className="cs2-annot-pin-img" src={headerSrc} alt="" aria-hidden="true" />
                     </div>
                     <div className="cs2-annot-scroll">{img}</div>
-                  </>
+                  </div>
+                ) : mock ? (
+                  // the same device outline around a shorter screen, shown whole; the screen takes
+                  // the image's own ratio so its height is definite
+                  <div className="cs2-annot-screen" style={{ "--ar": b.ar } as React.CSSProperties}>
+                    {img}
+                  </div>
                 ) : (
                   img
                 )}
@@ -517,7 +546,7 @@ export default function CaseStudyScroll({
         </Link>
         {sections.length > 0 && (
           <nav className="cs2-toc" aria-label={doc.title}>
-            <span className="cs2-toc-head">{doc.title}</span>
+            <span className="cs2-toc-head">{hasParts ? doc.label : doc.title}</span>
             {sections.map((s) => (
               <a key={s.id} href={`#${s.id}`} className={currentId === s.id ? "on" : ""} aria-current={currentId === s.id ? "true" : undefined}>
                 {s.text}
