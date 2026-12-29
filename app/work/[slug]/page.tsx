@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import CaseStudyScroll from "@/components/CaseStudyScroll";
 import { loadFiles } from "@/lib/content";
 
 export function generateStaticParams() {
@@ -13,6 +15,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: f ? `${f.title} — Alanna’s Portfolio` : "Alanna’s Portfolio" };
 }
 
-export default function WorkFile() {
-  return null; // the persistent Shell in the layout opens the file for this URL
+export default async function WorkFile({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const all = loadFiles();
+  const doc = all.find((x) => x.slug === slug && x.compartment === "work");
+  if (!doc) notFound();
+  // every other folder, to pick from in the rail's "+ More pages" menu
+  const others = all
+    .filter((f) => f.slug !== slug && !f.comingSoon)
+    .map((f) => ({ title: f.title, href: f.route }));
+  return <CaseStudyScroll doc={doc} others={others} />;
 }

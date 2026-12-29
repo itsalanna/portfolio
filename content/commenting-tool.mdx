@@ -8,27 +8,39 @@ order: 3.5
 ---
 ## Overview
 
-At Videa, we had moved to designing directly in code. We gained a lot, but we lost something from Figma: the ability to leave comments right on a design. I designed and built an internal tool to solve that problem, giving us one place to open a prototype, compare options, and comment on it.
+At Videa we had moved to designing directly in code. We gained a lot, but lost something from Figma: the ability to leave comments right on a design. So I designed and built an internal tool to bring it back.
 
-{{wide}}
-![_The tool, recreated: a sample prototype on the left with pinned comments, and the comments panel on the right](/projects/commenting-tool/screen.png#2720x1600)
+- Company: Videa
+- Date: August 2026
+- Summary: Bringing design comments back to code
 
 <!-- page -->
 
-## How it Works
+## Opportunity
 
-I named it Probe, a clever little dental pun. The prototype sits in a large panel on the left, with comments beside it on the right.
+Designing in code meant feedback scattered across Slack, calls, and docs, with no way to point at the exact spot you meant. The team needed one place to open a prototype, compare options, and comment on it directly. It had to:
+
+- Pin feedback to the exact spot it was about.
+- Work on top of any prototype, whatever it was built in.
+- Reach people where they already were, so nothing got missed.
+
+<!-- page -->
+
+## Design
+
+I named it Probe, a clever little dental pun. The prototype sits in a large panel on the left, with comments beside it on the right. The decisions that made it useful:
 
 - Comments are pinned to the spot they are about, and anyone can reply.
-- You sign in once and connect Slack; a Slack app I built then messages you when someone replies to your comment, so you don't have to keep checking back.
-- Any prototype a designer built could use it, since it runs on top of the prototype rather than inside it.
+- You sign in once and connect Slack; a Slack app I built then messages you when someone replies, so you don't have to keep checking back.
+- It runs on top of the prototype rather than inside it, so any prototype a designer built could use it.
 - A menu switches between design options, and one button flips the prototype between light and dark mode.
 - For presenting, the comments and the panel can each be hidden, or the whole interface at once.
 
+{{wide}}
+![_The tool, recreated: a sample prototype on the left with pinned comments, and the comments panel on the right](/projects/commenting-tool/screen.png#2720x1600 bare)
+
 <!-- page -->
 
-## What it Helped
+## Outcome
 
-It gave the team a single source of truth for feedback, instead of notes spread across Slack, calls, and docs.
-
-Because every comment was pinned to an exact spot, people could point to precisely what they meant, rather than describing it in words.
+It gave the team a single source of truth for feedback, instead of notes spread across Slack, calls, and docs. Because every comment was pinned to an exact spot, people could point to precisely what they meant, rather than describing it in words. What I took away: building the tool myself meant I could shape it around how we actually worked.

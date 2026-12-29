@@ -13,7 +13,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Block, FileDoc, isDark } from "@/lib/types";
 import ScrollMock, { hasMock } from "./ScrollMock";
 import StorePhone from "./StorePhone";
@@ -32,6 +32,24 @@ function rich(text: string) {
     return part;
   });
 }
+
+/** a heading's visible text, with **bold** and [label](url) reduced to their words */
+const plain = (s: string) =>
+  s
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .trim();
+
+/** a stable anchor id from a heading's text */
+const slugify = (s: string) =>
+  plain(s)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+/** a leading "Label:" lead-in is shown in all caps (COMPANY:, DESIGN:, …) */
+const upLabel = (s: string) =>
+  s.replace(/^(\s*)([^:.\n]{1,28}):(\s|$)/, (_m, sp, label, after) => `${sp}${(label as string).toUpperCase()}:${after}`);
 
 type Zoom = { src: string; caption: string; scroll: boolean; ar: number } | null;
 
@@ -114,13 +132,51 @@ const metaPairs = (b: Extract<Block, { kind: "list" }>) =>
 
 const GENERIC_OPENERS = ["overview", "project summary", "summary", "coming soon"];
 
-export default function CaseStudyScroll({ doc }: { doc: FileDoc }) {
+export default function CaseStudyScroll({
+  doc,
+  variant = "work",
+  others,
+  indexHref = "/",
+}: {
+  doc: FileDoc;
+  variant?: "work" | "page";
+  others?: { title: string; href: string }[];
+  indexHref?: string;
+}) {
   const [zoom, setZoom] = useState<Zoom>(null);
   const onZoom = useCallback((z: NonNullable<Zoom>) => setZoom(z), []);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const isPage = variant === "page";
 
-  const { deck, meta, body } = useMemo(() => {
+  // the "+ More pages" menu closes on Escape or a click outside it
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMoreOpen(false);
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [moreOpen]);
+
+  const { deck, meta, body, intro } = useMemo(() => {
     const all = doc.pages.flat();
+    // "page" reads (about, references) render their content straight through: no deck
+    // or at-a-glance pulled out, and no synthesised intro heading
+    if (isPage)
+      return {
+        deck: null as string | null,
+        meta: [] as { label: string; value: string }[],
+        body: all,
+        intro: null as string | null,
+      };
     let deck: string | null = null;
+    let intro: string | null = null;
     let meta: { label: string; value: string }[] = [];
     const body: Block[] = [];
     let droppedOpener = false;
@@ -133,22 +189,81 @@ export default function CaseStudyScroll({ doc }: { doc: FileDoc }) {
         meta = metaPairs(b as Extract<Block, { kind: "list" }>);
         return;
       }
-      // drop a single generic opening heading ("Overview" etc.) — the hero replaces it
+      // the opening heading ("Overview", "Project Summary"…) now labels the intro
+      // section (deck + at-a-glance + lead-in), sitting above everything else
       if (!droppedOpener && i <= 1 && b.kind === "h" && GENERIC_OPENERS.includes(b.text.trim().toLowerCase())) {
         droppedOpener = true;
+        intro = b.text;
         return;
       }
       body.push(b);
     });
-    return { deck, meta, body };
-  }, [doc]);
+    return { deck, meta, body, intro: (intro as string | null) ?? "Overview" };
+  }, [doc, isPage]);
+
+  // group the body into sections — split at each heading, or at each cite (a quote's
+  // name) for reference-style reads — so dividers, the TOC and the reading-focus dim
+  // all work per section
+  const introId = intro ? slugify(intro) : "";
+  const groups = useMemo(() => {
+    const gs: { id: string; label: string; idxs: number[] }[] = [];
+    let cur = { id: introId, label: intro ?? "", idxs: [] as number[] };
+    body.forEach((b, i) => {
+      if (b.kind === "h") {
+        if (cur.idxs.length) gs.push(cur);
+        cur = { id: slugify(b.text), label: plain(b.text), idxs: [i] };
+      } else if (b.kind === "cite") {
+        cur.idxs.push(i);
+        if (!cur.id) cur.id = slugify(b.name);
+        if (!cur.label) cur.label = b.name;
+        gs.push(cur);
+        cur = { id: "", label: "", idxs: [] };
+      } else {
+        cur.idxs.push(i);
+      }
+    });
+    if (cur.idxs.length) gs.push(cur);
+    // work reads always open with the intro section (deck + at-a-glance), even when no
+    // body blocks sit above the first heading
+    if (!isPage && intro && (gs.length === 0 || gs[0].id !== introId))
+      gs.unshift({ id: introId, label: intro, idxs: [] });
+    return gs;
+  }, [body, intro, introId, isPage]);
+
+  const sections = useMemo(() => groups.filter((g) => g.id && g.label).map((g) => ({ id: g.id, text: g.label })), [groups]);
+
+  // scroll-spy: light the last section whose top has passed the activation line — and,
+  // at the very bottom of the page, the final section (which can't reach that line)
+  const [activeId, setActiveId] = useState("");
+  useEffect(() => {
+    if (!sections.length) return;
+    const update = () => {
+      const line = window.innerHeight * 0.28;
+      let current = sections[0].id;
+      for (const s of sections) {
+        const el = document.getElementById(s.id);
+        if (el && el.getBoundingClientRect().top <= line) current = s.id;
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2)
+        current = sections[sections.length - 1].id;
+      setActiveId(current);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [sections]);
+  const currentId = activeId || sections[0]?.id;
 
   const renderBlock = (b: Block, key: number) => {
     switch (b.kind) {
       case "p":
         return (
           <p key={key} className="cs2-p">
-            {rich(b.text)}
+            {rich(upLabel(b.text))}
           </p>
         );
       case "h":
@@ -157,16 +272,45 @@ export default function CaseStudyScroll({ doc }: { doc: FileDoc }) {
             {rich(b.text)}
           </h2>
         );
-      case "list":
+      case "sub":
         return (
-          <ul key={key} className={`cs2-list ${b.items.every((it) => /^\[[^\]]+\]\([^)]+\)$/.test(it)) ? "links" : ""}`}>
+          <h3 key={key} className="cs2-sub">
+            {rich(b.text)}
+          </h3>
+        );
+      case "list": {
+        // a "{{meta}}" list renders as a dot-leader facts block, like the at-a-glance
+        if (b.dots)
+          return (
+            <dl key={key} className="cs2-glance">
+              {metaPairs(b).map((m) => (
+                <div key={m.label} className="cs2-glance-row">
+                  <dt>
+                    <span className="cs2-glance-k">{m.label.toUpperCase()}</span>
+                  </dt>
+                  <dd className={m.value.length > 24 ? "wrap" : undefined}>{m.value}</dd>
+                </div>
+              ))}
+            </dl>
+          );
+        const links = b.items.every((it) => /^\[[^\]]+\]\([^)]+\)$/.test(it));
+        // "(1) Heading" items, each with an indented detail line → findings (distinguished
+        // from a flat "(1)…" list by having sub-items)
+        const hasSub = b.items.some((it) => it.startsWith("  "));
+        const tops = b.items.filter((it) => !it.startsWith("  "));
+        const ordered = hasSub && tops.length > 0 && tops.every((it) => /^(?:\d+\.|\(\d+\))\s/.test(it.trim()));
+        // a flat list authored as "(1) …", "(2) …" shows its typed numbers instead of * bullets
+        const numbered = !ordered && b.items.length > 0 && b.items.every((it) => /^\(\d+\)\s/.test(it.trim()));
+        return (
+          <ul key={key} className={`cs2-list ${links ? "links" : ""} ${numbered ? "numbered" : ""} ${ordered ? "ordered" : ""}`}>
             {b.items.map((it) => (
               <li key={it} className={it.startsWith("  ") ? "sub" : undefined}>
-                {rich(it.trim())}
+                {rich(ordered ? it.trim() : upLabel(it.trim()))}
               </li>
             ))}
           </ul>
         );
+      }
       case "image":
         return (
           <figure key={key} className="cs2-fig">
@@ -181,10 +325,45 @@ export default function CaseStudyScroll({ doc }: { doc: FileDoc }) {
         );
       case "figures": {
         if (b.toggle) return <BeforeAfter key={key} items={b.items} onZoom={onZoom} />;
+        // framed phone mocks: a caps label at the left margin, a typed "------>" leader
+        // running across to the mock on the right; very tall screens sit in a scroll window
+        if (b.frames)
+          return (
+            <div key={key} className="cs2-figs cs2-frames">
+              {b.items.map((f) => {
+                const tall = f.ar < 0.35;
+                const zoom = () => onZoom({ src: f.src, caption: f.hideCaption ? "" : f.caption, scroll: false, ar: f.ar });
+                return (
+                  <figure key={f.src} className={`cs2-fig ${tall ? "tall" : ""}`} style={{ "--ar": f.ar } as React.CSSProperties}>
+                    {f.caption && <figcaption>{f.caption}</figcaption>}
+                    <span className="cs2-lead" aria-hidden="true" />
+                    <div className="cs2-frame-screen">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={f.src}
+                        alt={f.caption}
+                        loading="lazy"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${f.caption || "Image"}, click to enlarge`}
+                        onClick={zoom}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            zoom();
+                          }
+                        }}
+                      />
+                    </div>
+                  </figure>
+                );
+              })}
+            </div>
+          );
         return (
-          <div key={key} className={`cs2-figs ${b.items.length > 1 ? "multi" : ""}`}>
+          <div key={key} className={`cs2-figs ${b.items.length > 1 && !b.frames ? "multi" : ""} ${b.frames ? "cs2-frames" : ""}`}>
             {b.items.map((f) => (
-              <figure key={f.src} className="cs2-fig" style={{ "--ar": f.ar } as React.CSSProperties}>
+              <figure key={f.src} className={`cs2-fig ${f.scroll ? (f.ar < 1 ? "cs2-phone" : "cs2-wide") : ""}`} style={{ "--ar": f.ar } as React.CSSProperties}>
                 {f.scroll ? (
                   hasMock(f.src) ? (
                     <ScrollMock src={f.src} label={f.caption} onEnlarge={() => onZoom({ src: f.src, caption: f.hideCaption ? "" : f.caption, scroll: true, ar: f.ar })} />
@@ -197,10 +376,10 @@ export default function CaseStudyScroll({ doc }: { doc: FileDoc }) {
                     src={f.src}
                     alt={f.caption}
                     loading="lazy"
-                    className={f.opaque ? "framed" : ""}
+                    className={`${f.opaque ? "framed" : ""} ${f.bare ? "bare" : ""}`}
                     role="button"
                     tabIndex={0}
-                    aria-label={`${f.caption || "Image"} — click to enlarge`}
+                    aria-label={`${f.caption || "Image"}, click to enlarge`}
                     onClick={() => onZoom({ src: f.src, caption: f.hideCaption ? "" : f.caption, scroll: false, ar: f.ar })}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
@@ -216,55 +395,179 @@ export default function CaseStudyScroll({ doc }: { doc: FileDoc }) {
           </div>
         );
       }
-      case "cite":
-        return (
-          <blockquote key={key} className="cs2-cite">
-            <p className="cs2-cite-name">{b.name}</p>
-            <p className="cs2-cite-role">{b.role}</p>
-          </blockquote>
+      case "callouts": {
+        // tall full screens sit in a fixed-height window; the screen's own status bar + top
+        // nav (a "-top" header image) stays pinned while the rest scrolls. short self-contained
+        // cards (detail grids) render as a single bare image.
+        const tall = b.ar < 0.5;
+        const headerSrc = b.src.replace(/\.png$/, "-top.png");
+        const zoom = () => onZoom({ src: b.src, caption: b.caption, scroll: false, ar: b.ar });
+        const img = (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="cs2-annot-img"
+            src={b.src}
+            alt={b.caption}
+            loading="lazy"
+            role="button"
+            tabIndex={0}
+            aria-label={`${b.caption || "Image"}, click to enlarge`}
+            onClick={zoom}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                zoom();
+              }
+            }}
+          />
         );
+        return (
+          <figure key={key} className={`cs2-annot ${tall ? "tall" : "card"}`}>
+            <div className="cs2-annot-stage">
+              <div className="cs2-annot-text">
+                {b.caption && <h3 className="cs2-annot-head cs2-sub">{b.caption}</h3>}
+                <ul className="cs2-annot-list">
+                  {b.notes.map((n, i) => (
+                    <li key={i}>{n.text}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="cs2-annot-media">
+                {tall ? (
+                  <>
+                    <div className="cs2-annot-pin">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="cs2-annot-pin-img" src={headerSrc} alt="" aria-hidden="true" />
+                    </div>
+                    <div className="cs2-annot-scroll">{img}</div>
+                  </>
+                ) : (
+                  img
+                )}
+              </div>
+            </div>
+          </figure>
+        );
+      }
+      case "cite":
+        // the name and role lead the section as one heading; nothing renders inline here
+        return null;
+      case "contacts":
+        return (
+          <div key={key} className="cs2-contacts">
+            {doc.email && (
+              <div>
+                EMAIL: <a href={`mailto:${doc.email}`}>{doc.email}</a>
+              </div>
+            )}
+            {doc.linkedin && (
+              <div>
+                LINKEDIN:{" "}
+                <a href={`https://www.${doc.linkedin}`} target="_blank" rel="noopener noreferrer">
+                  {doc.linkedin}
+                </a>
+              </div>
+            )}
+          </div>
+        );
+      case "copy-email":
+        return doc.email ? (
+          <div key={key} className="cs2-contacts">
+            <div>
+              EMAIL: <a href={`mailto:${doc.email}`}>{doc.email}</a>
+            </div>
+          </div>
+        ) : null;
       default:
         return null;
     }
   };
 
   return (
-    <main className={`cs2 ${isDark(doc.color) ? "on-dark" : ""}`}>
-      <nav className="cs2-nav">
-        <Link href="/v2" className="cs2-back">
-          <span aria-hidden="true">&lt;</span>
-          All projects
-        </Link>
-        <span className="cs2-tag">{doc.comingSoon ? "Coming soon" : doc.prefix}</span>
+    <main className={`cs2 ${isPage ? "cs2-page" : ""} ${isDark(doc.color) ? "on-dark" : ""}`}>
+      {/* mobile-only breadcrumb: "Index / [title]" pinned to the top on scroll
+          (the left rail is hidden at this width) */}
+      <nav className="cs2-crumbs" aria-label="Breadcrumb">
+        <Link href={indexHref}>Index</Link>
+        <span className="cs2-crumbs-sep" aria-hidden="true">/</span>
+        <span className="cs2-crumbs-here" aria-current="page">{doc.title}</span>
       </nav>
-
-      <header className="cs2-hero">
-        <h1 className="cs2-title">{doc.title}</h1>
-        {deck && <p className="cs2-deck">{rich(deck)}</p>}
-      </header>
-
-      {meta.length > 0 && (
-        <aside className="cs2-glance" aria-label="At a glance">
-          <p className="cs2-glance-label">At a glance</p>
-          <dl>
-            {meta.map((m) => (
-              <div key={m.label} className="cs2-glance-row">
-                <dt>{m.label}</dt>
-                <dd>{m.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </aside>
-      )}
-
-      <article className="cs2-body">{body.map(renderBlock)}</article>
-
-      <footer className="cs2-foot">
-        <Link href="/v2" className="cs2-back">
+      <aside className="cs2-rail">
+        <Link href={indexHref} className="cs2-back">
           <span aria-hidden="true">&lt;</span>
-          Back to all projects
+          <span className="cs2-back-word">Index</span>
         </Link>
-      </footer>
+        {sections.length > 0 && (
+          <nav className="cs2-toc" aria-label={doc.title}>
+            <span className="cs2-toc-head">{doc.title}</span>
+            {sections.map((s) => (
+              <a key={s.id} href={`#${s.id}`} className={currentId === s.id ? "on" : ""} aria-current={currentId === s.id ? "true" : undefined}>
+                {s.text}
+              </a>
+            ))}
+          </nav>
+        )}
+        {others && others.length > 0 && (
+          <div className="cs2-more" ref={moreRef}>
+            <button type="button" className="cs2-more-btn" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)}>
+              {moreOpen ? "-" : "+"} More pages
+            </button>
+            {moreOpen && (
+              <ul className="cs2-more-list">
+                {others.map((o) => (
+                  <li key={o.href}>
+                    <Link href={o.href} onClick={() => setMoreOpen(false)}>
+                      {o.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </aside>
+
+      <div className="cs2-col">
+        {isPage && (
+          <header className="cs2-banner">
+            <div className="cs2-rule" aria-hidden="true" />
+            <h1 className="cs2-banner-title">{doc.title}</h1>
+            <div className="cs2-rule" aria-hidden="true" />
+          </header>
+        )}
+        {groups.map((g, gi) => {
+          // reference-style sections (a quote + cite) lead with the person's name as a subheading
+          const citeBlock = g.idxs.map((i) => body[i]).find((b): b is Extract<Block, { kind: "cite" }> => b.kind === "cite");
+          return (
+          <section key={g.id || `g${gi}`} id={g.id || undefined} className="cs2-sec">
+            {citeBlock && (
+              <h3 className="cs2-refhead">
+                {citeBlock.name}: {citeBlock.role}
+              </h3>
+            )}
+            {!isPage && g.id === introId && (
+              <>
+                {intro && <h2 className="cs2-h">{intro}</h2>}
+                {meta.length > 0 && (
+                  <dl className="cs2-glance" aria-label="At a glance">
+                    {meta.map((m) => (
+                      <div key={m.label} className="cs2-glance-row">
+                        <dt>
+                          <span className="cs2-glance-k">{m.label.toUpperCase()}</span>
+                        </dt>
+                        <dd className={m.value.length > 24 ? "wrap" : undefined}>{m.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {deck && <p className="cs2-deck">{rich(deck)}</p>}
+              </>
+            )}
+            {g.idxs.map((i) => renderBlock(body[i], i))}
+          </section>
+          );
+        })}
+      </div>
 
       <AnimatePresence>{zoom && <Lightbox z={zoom} onClose={() => setZoom(null)} />}</AnimatePresence>
     </main>

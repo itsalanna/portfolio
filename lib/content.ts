@@ -42,25 +42,51 @@ function parseBlocks(src: string): Block[] {
       let lines = b.split("\n");
       let wide = false;
       if (lines[0].trim() === "{{wide}}") { wide = true; lines = lines.slice(1); }
+      // "{{callouts}}": one phone screen with feature callouts. The image comes first,
+      // then "- NN: note" lines, where NN is the % down the image the note points at.
+      if (lines[0].trim() === "{{callouts}}") {
+        const im = (lines[1] || "").match(/^!\[(.*)\]\((\/[^)#]+)#(\d+)x(\d+)/);
+        if (im) {
+          const notes = lines
+            .slice(2)
+            .map((l) => l.match(/^-\s*(\d+(?:\.\d+)?)\s*:\s*(.+)$/))
+            .filter((m): m is RegExpMatchArray => Boolean(m))
+            .map((m) => ({ at: +m[1], text: m[2].trim() }));
+          const cap = im[1].startsWith("_") ? im[1].slice(1) : im[1];
+          return { kind: "callouts", src: im[2], caption: cap, ar: +im[3] / +im[4], notes };
+        }
+      }
+      // "{{frames}}": a vertical stack of pre-framed phone mockups, right-aligned
+      const frames = lines[0].trim() === "{{frames}}";
+      if (frames) lines = lines.slice(1);
       const toggle = lines[0].trim() === "{{fill before-after}}";
       const fill = toggle || lines[0].trim() === "{{fill}}";
       if (fill) lines = lines.slice(1);
-      const figs = lines.map((l) => l.match(/^!\[(.*)\]\((\/[^)#]+)#(\d+)x(\d+)( scroll)?\)$/));
+      // trailing flags after #WxH: "scroll" (framed scroll mock) and "bare" (no border, rounded)
+      const figs = lines.map((l) => l.match(/^!\[(.*)\]\((\/[^)#]+)#(\d+)x(\d+)((?: \w+)*)\)$/));
       if (lines.length && figs.every(Boolean))
         return {
           kind: "figures",
           fill,
           wide,
+          frames,
           toggle: toggle && lines.length === 2,
           items: figs.map((m) => {
             const hideCaption = m![1].startsWith("_");
-            const scroll = !!m![5];
-            if (scroll) return { caption: hideCaption ? m![1].slice(1) : m![1], hideCaption, src: m![2], ar: +m![3] / +m![4], opaque: false, scroll };
-            return { caption: hideCaption ? m![1].slice(1) : m![1], hideCaption, src: m![2], ar: +m![3] / +m![4], opaque: isOpaque(m![2]) };
+            const flags = (m![5] || "").trim().split(/\s+/).filter(Boolean);
+            const scroll = flags.includes("scroll");
+            const bare = flags.includes("bare");
+            const base = { caption: hideCaption ? m![1].slice(1) : m![1], hideCaption, src: m![2], ar: +m![3] / +m![4], bare };
+            if (scroll) return { ...base, opaque: false, scroll };
+            return { ...base, opaque: bare ? false : isOpaque(m![2]) };
           }),
         };
       const img = b.match(/^!\[(.*)\]\((.*)\)$/);
       if (img) return { kind: "image", caption: img[1], tone: img[2] };
+      // "{{meta}}" before a "- Key: Value" list renders it as a dot-leader facts block
+      if (lines[0].trim() === "{{meta}}" && lines.length > 1 && lines.slice(1).every((l) => /^- .+?:\s/.test(l)))
+        return { kind: "list", dots: true, items: lines.slice(1).map((l) => l.slice(2)) };
+      if (b.startsWith("### ")) return { kind: "sub", text: b.slice(4) };
       if (b.startsWith("## ")) return { kind: "h", text: b.slice(3) };
       // "- item"; "  - item" is a sub-item, kept with its indent so the page can nest it
       if (b.split("\n").every((l) => /^(  )?- /.test(l)))

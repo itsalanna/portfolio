@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* set the saved colour mode before first paint, so there is no flash */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="pink")document.documentElement.classList.add(t)}catch(e){}`,
           }}
         />
         {/* General Sans (Fontshare): the one typeface for everything */}

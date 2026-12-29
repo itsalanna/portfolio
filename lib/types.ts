@@ -13,10 +13,14 @@ export type FileColor =
 export type Block =
   | { kind: "p"; text: string }
   | { kind: "h"; text: string }
-  | { kind: "list"; items: string[] }
+  /** a "###" subheading, one level below a section heading */
+  | { kind: "sub"; text: string }
+  | { kind: "list"; items: string[]; /** render as a dot-leader facts block, like the glance */ dots?: boolean }
   | { kind: "image"; caption: string; tone: string }
   /** real images or scrollable mockups, side by side; `ar` is width ÷ height */
-  | { kind: "figures"; fill?: boolean; /** image spans the full text width, not the half-page cap */ wide?: boolean; /** two images shown one at a time, with a Before / After switch */ toggle?: boolean; items: { caption: string; src: string; ar: number; opaque: boolean; hideCaption?: boolean; scroll?: boolean }[] }
+  | { kind: "figures"; fill?: boolean; /** image spans the full text width, not the half-page cap */ wide?: boolean; /** a right-aligned vertical stack of pre-framed phone mockups */ frames?: boolean; /** two images shown one at a time, with a Before / After switch */ toggle?: boolean; items: { caption: string; src: string; ar: number; opaque: boolean; hideCaption?: boolean; scroll?: boolean; /** no border, rounded corners */ bare?: boolean }[] }
+  /** one phone screen with callouts pointing at features; `at` is the % down the image each note targets */
+  | { kind: "callouts"; src: string; caption: string; ar: number; notes: { at: number; text: string }[] }
   | { kind: "copy-email" }
   | { kind: "contacts" }
   | { kind: "cite"; name: string; role: string };

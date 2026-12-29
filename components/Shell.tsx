@@ -12,13 +12,6 @@ import { FileView, type Rect } from "./FileView";
 type Phase = "closed" | "lifting" | "flying-in" | "open" | "closing" | "flying-out";
 const EASE_INOUT = [0.7, 0, 0.2, 1] as const;
 
-function fileForPath(files: FileDoc[], raw: string) {
-  // the static export uses folder URLs (/work/videa/), so ignore a trailing slash
-  const path = raw.length > 1 ? raw.replace(/\/+$/, "") : raw;
-  if (path === "/about") return files.find((f) => f.compartment === "about") ?? null;
-  return files.find((f) => f.route === path) ?? null;
-}
-
 /** how far the open folder's tab stands out from its right edge, in px */
 const OPEN_TAB = 52; // wide enough for the 22px name
 const OPEN_TAB_PHONE = 34; // and for the 12px name
@@ -86,12 +79,13 @@ const counter = (m: DOMMatrix) => {
 export default function Shell({ files }: { files: FileDoc[] }) {
   const pathname = usePathname();
   const router = useRouter();
-  // second design option: the box lives at /v2, where a folder opens a full-page
-  // scrolling case study (/v2/work/slug) instead of the folder spread. The live
-  // experience ("/", "/work/*", "/about") is untouched.
+  // the box lives at "/" (and still at "/v2"); clicking a folder opens its full-page
+  // scrolling case study (work at /work/slug, the others at /references and /about).
+  // the old in-place folder spread is retired, so the open/close choreography below
+  // stays dormant (target is always null) and the box only renders on the index itself.
   const v2 = pathname.startsWith("/v2");
-  const v2Study = pathname.startsWith("/v2/work/");
-  const target = useMemo(() => (v2 ? null : fileForPath(files, pathname)), [files, pathname, v2]);
+  const onBox = pathname === "/" || pathname === "" || pathname === "/v2" || pathname === "/v2/";
+  const target = useMemo<FileDoc | null>(() => null, []);
 
   const [vp, setVp] = useState<{ w: number; h: number } | null>(null);
   const [reduced, setReduced] = useState(false);
@@ -437,16 +431,14 @@ export default function Shell({ files }: { files: FileDoc[] }) {
       const f = files.find((x) => x.slug === slug);
       if (!f) return;
       if (v2) {
-        // open the scrolling case study; non-work folders keep their normal route
-        router.push(f.compartment === "work" ? `/v2/work/${slug}` : f.route);
+        // under /v2 the scrolling reads live at /v2/work/slug and /v2/slug
+        router.push(f.compartment === "work" ? `/v2/work/${slug}` : `/v2/${slug}`);
         return;
       }
-      if (phase !== "closed") return;
-      fromBox.current = true;
-      setTouched(true);
-      router.push(f.route, { scroll: false });
+      // the published site: open the folder's full-page scrolling read
+      router.push(f.route);
     },
-    [files, phase, router, v2]
+    [files, router, v2]
   );
 
   const close = useCallback(() => {
@@ -492,8 +484,8 @@ export default function Shell({ files }: { files: FileDoc[] }) {
 
   const busy = phase !== "closed" && phase !== "open";
 
-  // on a scrolling case-study page the box is not shown; that page covers the viewport
-  if (v2Study) return null;
+  // the box shows only on the index; every file route renders its own scrolling page
+  if (!onBox) return null;
 
   return (
     <>

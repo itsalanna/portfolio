@@ -8,53 +8,84 @@ order: 1
 ---
 ## Overview
 
-Shoppers were leaving Weedmaps' dispensary menus to find out how they could buy. My goal was to help users find that information without leaving the platform.
+Shoppers were leaving Weedmaps' dispensary menus to find out how they could buy. I redesigned the menu so they could find that information without ever leaving the platform.
 
+- Summary: Keeping shoppers from leaving the app
 - Company: Weedmaps
-- Date: February 2026
 - Team: Design and research
-
-The metrics I looked at were:
-
-- Shoppers leaving the menu for store details
-- Menu-to-order conversion
-- Time to first add-to-cart
+- Date: February 2026
 
 <!-- page -->
 
 ## Opportunity
 
-To order, shoppers need to know about pickup or delivery, payment and store policies. The old menu buried those details, so shoppers left to look for them, and large menus were hard to browse.
+To place an order, shoppers need to know about pickup or delivery, payment, and store policies. The old menu buried all of it, so they left to find it elsewhere. Long menus were also hard to browse. Keeping shoppers on the menu meant moving three metrics:
 
-{{fill}}
-![_The old menu: scroll from store details down to the products](/projects/weedmaps-menu/store-before.png#450x920 scroll)
+- (1) Shoppers leaving the menu for store details
+- (2) Menu-to-order conversion
+- (3) Time to first add-to-cart
+
+{{callouts}}
+![Old menu](/projects/weedmaps-menu/old-menu-full.png#750x3714)
+- 1: Store details link easy to miss
+- 2: No store-specific info on the menu
+- 3: Pickup and delivery info live elsewhere
+
+{{callouts}}
+![Old store details](/projects/weedmaps-menu/old-details-full.png#750x4349)
+- 1: No clear visual hierarchy
+- 2: Email and website hidden under links
+- 3: Amenities are unclear
 
 <!-- page -->
 
-## User Research
+## Investigation
 
-I ran moderated interviews through UserTesting.com, where people shopped in a working prototype, not static mockups, so I could watch where they got stuck: browsing categories, comparing products, finding store info, and choosing pickup or delivery.
+I wanted to know what shoppers need from a menu when they are ready to order, and which parts of the app already helped.
+
+{{meta}}
+- Method: Moderated usability test
+- People: 6 Weedmaps users: 3 pickup, 3 delivery
+- Device: Their own phones
+
+### Findings
+
+- (1) Every shopper started with categories
+  - They opened the menu and went straight to browsing product categories, not search.
+- (2) Missing store details were the main reason they left
+  - To decide on an order they needed pickup or delivery info, payment, and store policies, and left the menu to find them.
+- (3) Pickup and delivery shoppers needed different details
+  - Pickup shoppers asked about instructions, curbside, and payment; delivery shoppers about timing and discreet arrival.
 
 {{fill}}
-![_Research plan, page 1](/projects/weedmaps-menu/research-1.jpg#927x1200)
+![_A moderated usability session](/projects/weedmaps-menu/tabbed-navigation.png#2244x1374 bare)
 
 <!-- page -->
 
-## User Research Findings
+## Design
 
-- Organized beats long. Everyone preferred tabs to one long page.
-- Pickup and delivery need different details. Delivery shoppers asked about timing and discreet cars; pickup shoppers about instructions and payment.
-- Categories come first. Every participant started with categories, not search.
+I rebuilt the menu around what the research showed. Store details (pickup, payment, parking, and hours) moved onto the menu itself, so shoppers no longer had to leave to find them. The page split into tabs instead of one long scroll, and categories led the layout, since that is where every shopper began.
 
-{{fill}}
-![_Moderated interview session](/projects/weedmaps-menu/tabbed-navigation.png#2244x1374)
+{{callouts}}
+![New menu](/projects/weedmaps-menu/new-menu-details.png#828x4948)
+- 1: Store details moved onto the menu itself
+- 2: Split into tabs instead of one long scroll
+- 3: Pickup and delivery each get their own details
+
+{{callouts}}
+![Pickup details](/projects/weedmaps-menu/pickup-card.png#764x868)
+- 1: Leads with parking and pickup options
+- 2: Curbside, in-store, and express pickup
+- 3: On-site amenities and accessibility
+
+{{callouts}}
+![Delivery details](/projects/weedmaps-menu/delivery-card.png#764x964)
+- 1: Leads with safety and privacy
+- 2: Order minimum, fee, and ETA upfront
+- 3: Contactless, discreet drop-off
 
 <!-- page -->
 
 ## Outcome
 
-Surfacing store details early removed the main reason shoppers left the menu, and made them noticeably more confident in testing.
-
-{{fill before-after}}
-![_Before, the old menu: scroll from store details down to the products](/projects/weedmaps-menu/store-before.png#450x920 scroll)
-![_After, redesigned store details: scroll for pickup, payment, parking, location, and hours](/projects/weedmaps-menu/store-details.png#450x920 scroll)
+Surfacing store details early removed the main reason shoppers left the menu, and made them noticeably more confident in testing. Pickup and delivery each showed the information that actually mattered to that order type, because the needs are different. Delivery shoppers wanted safety and privacy details, while pickup shoppers wanted parking and readiness. What I took away: one system can't be applied the same way everywhere when the underlying needs differ, and people need to find what they're looking for as fast as possible.
