@@ -1111,14 +1111,16 @@ html:has(.cs2) .theme-toggle { display: none; }
 }
 
 /* the unlock prompt, sitting above the case study */
-.cs2-lock { display: grid; gap: 14px; margin-bottom: calc(var(--cs2-gap) * 1.4); }
+/* minmax(0,1fr) pins the single column to the reading width so the row can't grow to the
+   Unlock button's intrinsic width and overflow — the password field shrinks instead */
+.cs2-lock { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: calc(var(--cs2-gap) * 1.4); }
 .cs2-lock-rule { height: 0; border-top: var(--img-stroke) solid var(--ink); }
 .cs2-lock-body { display: grid; gap: 8px; }
 .cs2-lock-title { margin: 0; letter-spacing: 0.14em; }
 .cs2-lock-note { margin: 0; opacity: 0.78; }
-.cs2-lock-row { display: flex; gap: 10px; align-items: stretch; margin-top: 4px; }
+.cs2-lock-row { display: flex; gap: 10px; align-items: stretch; margin-top: 4px; min-width: 0; /* shrink into the grid cell instead of overflowing it */ }
 .cs2-lock-input {
-  font: inherit; color: var(--ink); background: transparent;
+  font: inherit; line-height: 1.4; color: var(--ink); background: transparent;
   border: var(--img-stroke) solid var(--ink); border-radius: 4px;
   padding: 8px 12px;
   flex: 1 1 auto; min-width: 0; /* fill the column; the Unlock button sits at the right edge */
@@ -1126,9 +1128,10 @@ html:has(.cs2) .theme-toggle { display: none; }
 .cs2-lock-input.err { border-color: #c0392b; }
 .cs2-lock-input::placeholder { color: var(--ink); opacity: 0.4; }
 .cs2-lock-btn {
-  font: inherit; color: var(--ink); background: transparent;
+  font: inherit; line-height: 1.4; color: var(--ink); background: transparent;
   border: var(--img-stroke) solid var(--ink); border-radius: 4px;
   padding: 8px 14px; cursor: pointer;
+  white-space: nowrap; flex: 0 0 auto; /* keep "[ Unlock ]" on one line, don't let it be squeezed */
 }
 .cs2-lock-btn:hover { background: var(--ink); color: var(--bg); }
 .cs2-lock-err { margin: 0; color: #c0392b; }
