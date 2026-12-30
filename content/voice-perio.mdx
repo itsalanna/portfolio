@@ -1,0 +1,63 @@
+---
+title: Voice Perio
+slug: voice-perio
+label: "Voice Perio"
+compartment: work
+color: white
+order: 4
+locked: true
+---
+## Overview
+
+A periodontal exam is six measurements per tooth, read aloud while both of the clinician's hands are in the patient's mouth. At [Videa](https://videa.ai/), I designed a voice-first chart that keeps up with the clinician instead of the other way around. It was designed and prototyped directly in the product, in code.
+
+- Summary: A voice-first periodontal exam that follows the clinician
+- Company: Videa
+- Date: 2026
+
+## Problem
+
+Perio charting is the slowest, most interruptive part of a hygiene visit. Entering numbers by hand means stopping, looking at a screen, and losing the rhythm of the exam, so the chart is often filled in afterward from memory.
+
+And to see how a patient's perio has changed, clinicians fall back on antiquated practice-management software with poor UX, where the progression is hard to read at all.
+
+## Approach
+
+I visited dental offices to watch the product in use. Operatory screens varied a lot in contrast, so the chart needed brighter, higher-contrast colors to stay readable from one room to the next. And clinicians looked at the screen very differently: some glanced back to confirm a reading, some never looked at all. The chart had to work for both.
+
+So it had to take the six readings per tooth by voice, in order; confirm each one without demanding a glance; and make it obvious where the clinician is in the mouth at any moment.
+
+- Capture the readings by voice, tooth by tooth
+- Keep the active teeth large and unmistakable
+- Follow the clinician through the mouth on its own, so no one touches the screen mid-exam
+
+## Design
+
+The whole-mouth chart holds the full exam: every tooth, each measurement row, missing and implanted teeth marked.
+
+![_The whole-mouth periodontal chart](/projects/voice-perio/chart.jpg#1280x800)
+
+The quadrant view was new to the industry: no other perio chart zoomed to the quadrant being examined. With Follow on, it advances to the next quadrant as the clinician speaks, so the active teeth are always large and centered, and a clinician who never looks up can still trust where they are.
+
+![_Quadrant view: the chart zooms to the quadrant being examined, keeping the active teeth large](/projects/voice-perio/quadrant.jpg#1280x800)
+
+Progression compares a patient's exams over time, and lets the clinician look at the change the way that suits the question: a ranked overview of the teeth getting worse, line graphs per tooth, the raw values side by side, or a per-tooth trend. Click through the views.
+
+{{tabs}}
+![Overview](/projects/voice-perio/prog-overview.jpg#1280x800)
+![Line graph](/projects/voice-perio/prog-line.jpg#1280x800)
+![Values](/projects/voice-perio/prog-values.jpg#1280x800)
+![Tooth trend](/projects/voice-perio/prog-trend.jpg#1280x800)
+
+Settings tunes the exam to the practice. Click through the groups.
+
+{{tabs}}
+![Voice](/projects/voice-perio/settings-voice.jpg#1280x800)
+![Charting & display](/projects/voice-perio/settings-charting.jpg#1280x800)
+![Script](/projects/voice-perio/settings-script.jpg#1280x800)
+
+Voice sets the microphone and the audio cues that confirm each reading and signal a move to the next tooth. Charting and display covers skipping missing teeth, following the quadrant by default, and notation. Script is the route the chart follows through the mouth as the clinician reads aloud.
+
+## Outcome
+
+The exam stays in one continuous motion, with the chart filled in as it happens rather than after. When I visited offices, clinician feedback was positive, and it saved them time while charting.

@@ -13,7 +13,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { decryptToUrl, deriveKey, encOf, exportKey, importKey, keyWorks, thumbOf } from "@/lib/lockbox";
 import { Block, FileDoc, isDark } from "@/lib/types";
 import ScrollMock, { hasMock, keepScrollKeys } from "./ScrollMock";
 import StorePhone from "./StorePhone";
@@ -112,6 +113,66 @@ function buildFlow(entry: string[], steps: string[], branches: string[], W: numb
 
 type Zoom = { src: string; caption: string; scroll: boolean; ar: number } | null;
 
+type FigItem = { caption: string; src: string; ar: number; opaque?: boolean; hideCaption?: boolean; bare?: boolean };
+
+/** When a case study is locked, every screenshot is encrypted at rest. This context carries
+    the decryption key down to each image so the lock is enforced where the image is drawn. */
+const LockCtx = createContext<{ locked: boolean; gated: boolean; cryptoKey: CryptoKey | null }>({
+  locked: false,
+  gated: false,
+  cryptoKey: null,
+});
+
+/** Resolves an image's src against the lock: the tiny blurred thumbnail while gated, the
+    decrypted full image once unlocked, and the plain src for any non-locked case study. */
+function useShot(baseSrc: string): string {
+  const { locked, gated, cryptoKey } = useContext(LockCtx);
+  const [url, setUrl] = useState(locked ? thumbOf(baseSrc) : baseSrc);
+  useEffect(() => {
+    if (!locked) {
+      setUrl(baseSrc);
+      return;
+    }
+    if (gated || !cryptoKey) {
+      setUrl(thumbOf(baseSrc));
+      return;
+    }
+    let alive = true;
+    decryptToUrl(cryptoKey, encOf(baseSrc))
+      .then((u) => alive && setUrl(u))
+      .catch(() => alive && setUrl(thumbOf(baseSrc)));
+    return () => {
+      alive = false;
+    };
+  }, [locked, gated, cryptoKey, baseSrc]);
+  return url;
+}
+
+/** A framed, click-to-enlarge screenshot that honours the lock (thumbnail → decrypted). */
+function Shot({ f, onZoom, className = "" }: { f: FigItem; onZoom: (z: NonNullable<Zoom>) => void; className?: string }) {
+  const url = useShot(f.src);
+  const zoom = () => onZoom({ src: url, caption: f.hideCaption ? "" : f.caption, scroll: false, ar: f.ar });
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url}
+      alt={f.caption}
+      loading="lazy"
+      className={`${f.opaque ? "framed" : ""} ${f.bare ? "bare" : ""} ${className}`.trim()}
+      role="button"
+      tabIndex={0}
+      aria-label={`${f.caption || "Image"}, click to enlarge`}
+      onClick={zoom}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          zoom();
+        }
+      }}
+    />
+  );
+}
+
 function Lightbox({ z, onClose }: { z: NonNullable<Zoom>; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -181,6 +242,34 @@ function BeforeAfter({ items, onZoom }: { items: { src: string; caption: string;
   );
 }
 
+/** N framed screenshots, one shown at a time, with a labelled tab per image (the caption is
+    the label). The reader clicks through the views; a click on the image enlarges it. */
+function TabFigures({ items, onZoom }: { items: FigItem[]; onZoom: (z: NonNullable<Zoom>) => void }) {
+  const [on, setOn] = useState(0);
+  return (
+    <div className="cs2-tabs">
+      <div className="cs2-tabs-switch" role="tablist" aria-label="Views">
+        {items.map((f, i) => (
+          <Fragment key={f.src}>
+            {i > 0 && <span aria-hidden="true">/</span>}
+            <button type="button" role="tab" aria-selected={on === i} className={on === i ? "on" : ""} onClick={() => setOn(i)}>
+              {f.caption}
+            </button>
+          </Fragment>
+        ))}
+      </div>
+      <div className="cs2-tabs-stack">
+        {items.map((f, i) => (
+          <figure key={f.src} className={`cs2-fig ${on === i ? "" : "off"}`} inert={on !== i} style={{ "--ar": f.ar } as React.CSSProperties}>
+            {/* the tab label is the button above, not a lightbox caption */}
+            <Shot f={{ ...f, hideCaption: true }} onZoom={onZoom} className="framed" />
+          </figure>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** a "Key: Value" list is metadata for the glance card, not body copy */
 const isMeta = (b: Block) => b.kind === "list" && b.items.length > 0 && b.items.every((it) => /^[^:]{1,20}:\s+/.test(it.trim()));
 const metaPairs = (b: Extract<Block, { kind: "list" }>) =>
@@ -203,10 +292,59 @@ export default function CaseStudyScroll({
   indexHref?: string;
 }) {
   const [zoom, setZoom] = useState<Zoom>(null);
-  const onZoom = useCallback((z: NonNullable<Zoom>) => setZoom(z), []);
+  // a locked case study ships only encrypted images; holding the derived key means unlocked.
+  // the key lives in sessionStorage so a reload stays unlocked, and never the password itself.
+  const keyStoreKey = `cs2-key-${doc.slug}`;
+  const [cryptoKey, setCryptoKey] = useState<CryptoKey | null>(null);
+  // the first encrypted image — used to verify an entered password by actually decrypting it
+  const sampleEnc = useMemo(() => {
+    for (const b of doc.pages.flat()) if (b.kind === "figures" && b.items[0]) return encOf(b.items[0].src);
+    return null;
+  }, [doc.pages]);
+  useEffect(() => {
+    try {
+      const b64 = sessionStorage.getItem(keyStoreKey);
+      if (b64) importKey(b64).then(setCryptoKey).catch(() => {});
+    } catch {}
+  }, [keyStoreKey]);
+  const gated = !!doc.locked && !cryptoKey;
+  const lockInput = useRef<HTMLInputElement>(null);
+  // while gated, a figure click prompts for the password instead of enlarging
+  const onZoom = useCallback(
+    (z: NonNullable<Zoom>) => {
+      if (gated) {
+        lockInput.current?.focus();
+        return;
+      }
+      setZoom(z);
+    },
+    [gated]
+  );
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const isPage = variant === "page";
+
+  const [lockError, setLockError] = useState(false);
+  // the real gate: derive a key from the password and prove it decrypts the sample image
+  const unlock = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const entered = lockInput.current?.value ?? "";
+      try {
+        const key = await deriveKey(entered);
+        if (sampleEnc && (await keyWorks(key, sampleEnc))) {
+          setCryptoKey(key);
+          setLockError(false);
+          try {
+            sessionStorage.setItem(keyStoreKey, await exportKey(key));
+          } catch {}
+          return;
+        }
+      } catch {}
+      setLockError(true);
+    },
+    [sampleEnc, keyStoreKey]
+  );
 
   // the "+ More pages" menu closes on Escape or a click outside it
   useEffect(() => {
@@ -464,6 +602,7 @@ export default function CaseStudyScroll({
         );
       case "figures": {
         if (b.toggle) return <BeforeAfter key={key} items={b.items} onZoom={onZoom} />;
+        if (b.tabs) return <TabFigures key={key} items={b.items} onZoom={onZoom} />;
         // framed phone mocks: a caps label at the left margin, a typed "------>" leader
         // running across to the mock on the right; very tall screens sit in a scroll window
         if (b.frames)
@@ -522,23 +661,7 @@ export default function CaseStudyScroll({
                     <StorePhone src={f.src} label={f.caption} onEnlarge={() => onZoom({ src: f.src, caption: f.hideCaption ? "" : f.caption, scroll: true, ar: f.ar })} />
                   )
                 ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={f.src}
-                    alt={f.caption}
-                    loading="lazy"
-                    className={`${f.opaque ? "framed" : ""} ${f.bare ? "bare" : ""}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${f.caption || "Image"}, click to enlarge`}
-                    onClick={() => onZoom({ src: f.src, caption: f.hideCaption ? "" : f.caption, scroll: false, ar: f.ar })}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        onZoom({ src: f.src, caption: f.hideCaption ? "" : f.caption, scroll: false, ar: f.ar });
-                      }
-                    }}
-                  />
+                  <Shot f={f} onZoom={onZoom} />
                 )}
                 {!f.hideCaption && f.caption && <figcaption>{f.caption}</figcaption>}
               </figure>
@@ -666,7 +789,8 @@ export default function CaseStudyScroll({
   };
 
   return (
-    <main className={`cs2 ${isPage ? "cs2-page" : ""} ${isDark(doc.color) ? "on-dark" : ""}`}>
+    <LockCtx.Provider value={{ locked: !!doc.locked, gated, cryptoKey }}>
+    <main className={`cs2 ${isPage ? "cs2-page" : ""} ${isDark(doc.color) ? "on-dark" : ""} ${gated ? "locked" : ""}`}>
       {/* mobile-only breadcrumb: "Index / [title]" pinned to the top on scroll
           (the left rail is hidden at this width) */}
       <nav className="cs2-crumbs" aria-label="Breadcrumb">
@@ -712,6 +836,37 @@ export default function CaseStudyScroll({
       </aside>
 
       <div className="cs2-col">
+        {doc.locked && gated && (
+          <form className="cs2-lock" onSubmit={unlock}>
+            <div className="cs2-lock-rule" aria-hidden="true" />
+            <div className="cs2-lock-body">
+              <p className="cs2-lock-title">[ LOCKED ]</p>
+              <p className="cs2-lock-note">
+                The images in this case study are blurred. Enter the password to view them.
+              </p>
+              <div className="cs2-lock-row">
+                <input
+                  ref={lockInput}
+                  type="password"
+                  className={`cs2-lock-input ${lockError ? "err" : ""}`}
+                  placeholder="Password"
+                  aria-label="Password"
+                  autoComplete="off"
+                  onChange={() => lockError && setLockError(false)}
+                />
+                <button type="submit" className="cs2-lock-btn">
+                  [ Unlock ]
+                </button>
+              </div>
+              {lockError && (
+                <p className="cs2-lock-err" role="alert">
+                  That password did not match. Try again.
+                </p>
+              )}
+            </div>
+            <div className="cs2-lock-rule" aria-hidden="true" />
+          </form>
+        )}
         {isPage && !hasCites && (
           <header className="cs2-banner">
             <div className="cs2-rule" aria-hidden="true" />
@@ -759,5 +914,6 @@ export default function CaseStudyScroll({
 
       <AnimatePresence>{zoom && <Lightbox z={zoom} onClose={() => setZoom(null)} />}</AnimatePresence>
     </main>
+    </LockCtx.Provider>
   );
 }

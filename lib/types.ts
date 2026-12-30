@@ -20,7 +20,7 @@ export type Block =
   | { kind: "list"; items: string[]; /** render as a dot-leader facts block, like the glance */ dots?: boolean }
   | { kind: "image"; caption: string; tone: string }
   /** real images or scrollable mockups, side by side; `ar` is width ÷ height */
-  | { kind: "figures"; fill?: boolean; /** image spans the full text width, not the half-page cap */ wide?: boolean; /** a right-aligned vertical stack of pre-framed phone mockups */ frames?: boolean; /** two images shown one at a time, with a Before / After switch */ toggle?: boolean; items: { caption: string; src: string; ar: number; opaque: boolean; hideCaption?: boolean; scroll?: boolean; /** no border, rounded corners */ bare?: boolean; /** sits in a fixed desktop-height window the visitor scrolls */ window?: boolean }[] }
+  | { kind: "figures"; fill?: boolean; /** image spans the full text width, not the half-page cap */ wide?: boolean; /** a right-aligned vertical stack of pre-framed phone mockups */ frames?: boolean; /** two images shown one at a time, with a Before / After switch */ toggle?: boolean; /** N framed images shown one at a time, with a labelled tab per image (captions are the tab labels) */ tabs?: boolean; items: { caption: string; src: string; ar: number; opaque: boolean; hideCaption?: boolean; scroll?: boolean; /** no border, rounded corners */ bare?: boolean; /** sits in a fixed desktop-height window the visitor scrolls */ window?: boolean }[] }
   /** one phone screen with callouts pointing at features; `at` is the % down the image each note targets.
    *  `mock` forces the device-outline frame for a screen that isn't tall enough to be one by default */
   | { kind: "callouts"; src: string; caption: string; ar: number; mock?: boolean; bare?: boolean; notes: { at: number; text: string }[] }
@@ -46,6 +46,11 @@ export type FileDoc = {
   order: number;
   /** a placeholder project: shows "Coming Soon" on the tab, no number */
   comingSoon?: boolean;
+  /** images in this case study are blurred until a password is entered (a client-side,
+   *  visual-only gate: it deters casual viewing, it is not cryptographic protection) */
+  locked?: boolean;
+  /** SHA-256 hex of the password that reveals the images */
+  passwordHash?: string;
   /** projects only: "Project 1"… on the left of the tab, counted from the front of the box */
   prefix?: string;
   route: string;

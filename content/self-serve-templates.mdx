@@ -1,0 +1,46 @@
+---
+title: Self-Serve Templates
+slug: self-serve-templates
+label: "Self-Serve Templates"
+compartment: work
+color: white
+order: 5
+locked: true
+---
+## Overview
+
+Dental practices each chart a little differently, so the note one practice wants is never quite the note the next one wants. At [Videa](https://videa.ai/), I designed a builder that lets a dental practice shape its own note templates, with no help from our team. It was designed and prototyped directly in the product, in code.
+
+- Summary: A builder that lets practices make their own note templates
+- Company: Videa
+- Date: 2026
+
+## Problem
+
+Every new clinic needed a custom note template, and every change meant a ticket to us. Onboarding stalled while clinics waited, and our team spent its time assembling templates by hand instead of improving the product.
+
+## Approach
+
+I started with research. I tested three concepts with five dentists to see which they preferred, then built the one they chose.
+
+Videa ships a set of out-of-the-box templates a practice can edit, and practices can request a custom template when they need one. The winning direction built on that: treat the template as something a clinic owns and edits, not something we configure for them. The builder had to stay readable to a non-technical office manager while still producing the structured output the AI needs downstream.
+
+For the MVP, creating a template from scratch was too difficult on the backend, so we started with what was achievable: edit an existing template, or duplicate one and edit the copy.
+
+- Start from an out-of-the-box template, or duplicate one, then adjust
+- Edit in plain language, from a prompt library of what the practice already uses
+- Request a custom template when editing is not enough
+
+## Design
+
+The library is the front door: a practice sees every template it has, who owns each one, and whether it is editable or locked, and can turn visibility on or off per row.
+
+![_The templates library, where a practice manages and publishes its note templates](/projects/self-serve-templates/gallery.jpg#1280x800)
+
+In the builder, each field is a block the office manager can rename, reorder, or remove. A prompt library on the left holds the fields the practice already uses, so building a template is mostly dragging in familiar pieces.
+
+![_The builder: each field is a block, with a prompt library of fields the practice already uses](/projects/self-serve-templates/editor.jpg#1280x800)
+
+## Outcome
+
+Clinics could stand up their own templates on day one, which took our team out of the loop and shortened onboarding. Because practices build and adjust templates themselves, engineering was needed far less.

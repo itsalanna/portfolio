@@ -465,7 +465,7 @@ button { font: inherit; color: inherit; }
   font-weight: 700; font-size: 1em; line-height: inherit; letter-spacing: 0; text-transform: none;
   margin: 0 0 0.8em; opacity: 1;
 }
-.sheet-body strong { font-weight: 700; }
+.sheet-body strong { font-weight: inherit; }
 @media (max-width: 639px) { .sheet-body { font-size: 15px; } }
 
 /* project images: rows of figures, each as tall as the page allows, widths in proportion */
@@ -518,7 +518,7 @@ html.pink {
 }
 .sheet-body { font-size: 12px !important; line-height: 1.85; }
 .contacts, .cite { font-size: 1em; }
-.sheet-body strong { font-weight: 700; }
+.sheet-body strong { font-weight: inherit; }
 @media (max-width: 639px) { .sheet-body { font-size: 12px !important; } }
 .tab-name-right { margin-left: auto; }
 
@@ -921,6 +921,8 @@ html:has(.cs2) .theme-toggle { display: none; }
 /* ── reading column: exactly one gap between every block ───────────── */
 .cs2-col { min-width: 0; }
 .cs2-col > * { margin: 0; max-width: none; }
+/* case-study copy is never bolded: **lead-ins** stay semantic but read at regular weight */
+.cs2 strong { font-weight: inherit; }
 .cs2 .cs2-col > * + * { margin-top: var(--cs2-gap); }
 
 .cs2-hero { padding: 0; }
@@ -996,6 +998,13 @@ html:has(.cs2) .theme-toggle { display: none; }
   flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap;
 }
 .cs2-h a { text-decoration: none; }
+/* resume company headings read as links via a trailing "↗" (the diagonal external-link
+   arrow — these open in a new tab); the name underlines on hover. the mark is inline-block,
+   so the hover underline runs under the name only, not the arrow. */
+.cs2-page .cs2-h a::after { content: "↗"; display: inline-block; margin-left: 0.6ch; }
+.cs2-page .cs2-h a:hover {
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: var(--stroke);
+}
 /* in work case studies the section heading takes the old title look: spaced-out caps
    with no trailing rule; the typed-hyphen divider moves down to subheadings */
 .cs2:not(.cs2-page) .cs2-h {
@@ -1060,12 +1069,69 @@ html:has(.cs2) .theme-toggle { display: none; }
   display: block; max-width: 100%; height: auto; max-height: 80vh; width: auto;
   margin-inline: auto;
   /* every standalone image is outlined with the same hairline stroke — a real border
-     (not a box-shadow) so it renders at exactly the weight of the window and phone frames */
+     (not a box-shadow) so it renders at exactly the weight of the window and phone frames —
+     and carries the same soft corner radius as the framed mocks */
   border: var(--img-stroke) solid currentColor;
+  border-radius: 12px;
 }
 .cs2-fig > img.framed { border: var(--img-stroke) solid currentColor; }
 .cs2-fig > img.bare { border-radius: 12px; }
 .cs2-img-block { width: 100%; aspect-ratio: 16 / 9; }
+
+/* ---- locked images: a cryptographic password gate ----
+   until the reader enters the password, only a tiny encrypted-at-rest thumbnail is shown,
+   blurred and non-interactive; each figure wears a centred [ LOCKED ] chip, and the full
+   image is decrypted in the browser on unlock (see lib/lockbox.ts) */
+.cs2.locked .cs2-fig,
+.cs2.locked .cs2-annot-media { position: relative; overflow: hidden; }
+/* keep the rounded corners AND the hairline stroke while blurred: the stroke lives on the
+   figure here (not the image, whose own border is scaled past the clip), so a blurred figure
+   still reads as a framed image */
+.cs2.locked .cs2-fig { border-radius: 12px; border: var(--img-stroke) solid currentColor; }
+/* the locked preview is a 48px thumbnail — stretch it so the blur fills the whole frame */
+.cs2.locked .cs2-fig > img { width: 100%; height: auto; }
+.cs2.locked .cs2-fig > img,
+.cs2.locked .cs2-figs img,
+.cs2.locked .cs2-frame-screen img,
+.cs2.locked .cs2-scrollwin img,
+.cs2.locked .cs2-annot-media img {
+  filter: blur(18px);
+  transform: scale(1.06); /* cover the transparent edge the blur would otherwise reveal */
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+}
+.cs2.locked .cs2-fig::after,
+.cs2.locked .cs2-annot-media::after {
+  content: "[ LOCKED ]";
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-size: 13px; letter-spacing: 0.14em; white-space: nowrap;
+  padding: 7px 12px; border: var(--img-stroke) solid var(--ink);
+  background: var(--bg); color: var(--ink); pointer-events: none;
+}
+
+/* the unlock prompt, sitting above the case study */
+.cs2-lock { display: grid; gap: 14px; margin-bottom: calc(var(--cs2-gap) * 1.4); }
+.cs2-lock-rule { height: 0; border-top: var(--img-stroke) solid var(--ink); }
+.cs2-lock-body { display: grid; gap: 8px; }
+.cs2-lock-title { margin: 0; letter-spacing: 0.14em; }
+.cs2-lock-note { margin: 0; opacity: 0.78; }
+.cs2-lock-row { display: flex; gap: 10px; align-items: stretch; margin-top: 4px; }
+.cs2-lock-input {
+  font: inherit; color: var(--ink); background: transparent;
+  border: var(--img-stroke) solid var(--ink); border-radius: 4px;
+  padding: 8px 12px;
+  flex: 1 1 auto; min-width: 0; /* fill the column; the Unlock button sits at the right edge */
+}
+.cs2-lock-input.err { border-color: #c0392b; }
+.cs2-lock-input::placeholder { color: var(--ink); opacity: 0.4; }
+.cs2-lock-btn {
+  font: inherit; color: var(--ink); background: transparent;
+  border: var(--img-stroke) solid var(--ink); border-radius: 4px;
+  padding: 8px 14px; cursor: pointer;
+}
+.cs2-lock-btn:hover { background: var(--ink); color: var(--bg); }
+.cs2-lock-err { margin: 0; color: #c0392b; }
 /* device mocks sized by orientation so every phone matches, whichever component
    renders it (StorePhone → .phone, ScrollMock → .mock); only the laptop is wide */
 /* a vertical stack of pre-framed phone mockups pushed to the right, each with its
@@ -1213,6 +1279,18 @@ html:has(.cs2) .theme-toggle { display: none; }
 }
 .cs2-ba-switch button { background: none; border: 0; cursor: pointer; padding: 2px; color: inherit; font: inherit; }
 .cs2-ba-switch button.on { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: var(--stroke); }
+
+/* tabbed views: framed screenshots shown one at a time, a labelled tab per image.
+   the reader clicks a tab to switch; the active image still enlarges on click */
+.cs2-tabs { display: grid; gap: 14px; }
+.cs2-tabs-switch {
+  display: flex; flex-wrap: wrap; gap: 0.7ch; align-items: baseline;
+  font-family: inherit; font-size: 17px;
+}
+.cs2-tabs-switch button { background: none; border: 0; cursor: pointer; padding: 2px; color: inherit; font: inherit; }
+.cs2-tabs-switch button.on { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: var(--stroke); }
+.cs2-tabs-stack .cs2-fig { margin: 0; }
+.cs2-tabs-stack .cs2-fig.off { display: none; }
 
 /* each reference is headed by a title banner (=== / NAME: ROLE / ===), the same style as
    the project titles. the name+role can run long, so it wraps instead of clipping and uses

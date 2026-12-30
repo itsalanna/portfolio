@@ -133,7 +133,10 @@ export function buildScene(files: FileDoc[], mode: "angled" | "front", compact =
   const L = L0;
   // depth fits however many folders there are, so the back folder always hides the back rim
   const DY = compact ? 126 : 96;
-  const D = t + 50 + (Math.max(files.length, 1) - 1) * DY + 36;
+  // gap from the front wall to the front-most folder: small, so the first folder sits near
+  // the front and the whole stack (and the box depth) pulls forward
+  const FRONT_GAP = 20;
+  const D = t + FRONT_GAP + (Math.max(files.length, 1) - 1) * DY + 36;
   const _dy = DY; // deep enough that each tab clears the one in front
   const RISE = 46; // every folder stands the same height above the rim
 
@@ -165,7 +168,7 @@ export function buildScene(files: FileDoc[], mode: "angled" | "front", compact =
   ];
   const nF = Math.max(files.length, 1);
   for (let k = 0; k < nF; k++) {
-    const y = t + 50 + k * _dy;
+    const y = t + FRONT_GAP + k * _dy;
     const top = plus([0, y, 0], up, H + 46 + TAB_H);
     casters.push([t, top[1], top[2]], [L - t, top[1], top[2]]);
   }
@@ -190,7 +193,7 @@ export function buildScene(files: FileDoc[], mode: "angled" | "front", compact =
   const n = backToFront.length;
   const cards: Item[] = backToFront.map((file, i) => {
     const k = n - 1 - i; // 0 = front
-    const y = t + 50 + k * DY;
+    const y = t + FRONT_GAP + k * DY;
     const h = H + RISE;
     const [ox, oy] = pj(p, plus([x0, y, 0], up, h));
     return {

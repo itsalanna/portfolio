@@ -82,6 +82,9 @@ function parseBlocks(src: string): Block[] {
       // "{{frames}}": a vertical stack of pre-framed phone mockups, right-aligned
       const frames = lines[0].trim() === "{{frames}}";
       if (frames) lines = lines.slice(1);
+      // "{{tabs}}": N framed images shown one at a time; each image's caption is its tab label
+      const tabs = lines[0].trim() === "{{tabs}}";
+      if (tabs) lines = lines.slice(1);
       const toggle = lines[0].trim() === "{{fill before-after}}";
       const fill = toggle || lines[0].trim() === "{{fill}}";
       if (fill) lines = lines.slice(1);
@@ -93,6 +96,7 @@ function parseBlocks(src: string): Block[] {
           fill,
           wide,
           frames,
+          tabs: tabs && lines.length > 1,
           toggle: toggle && lines.length === 2,
           items: figs.map((m) => {
             const hideCaption = m![1].startsWith("_");
@@ -150,6 +154,8 @@ export function loadFiles(): FileDoc[] {
         linkedin: data.linkedin,
         order: data.order ?? 99,
         comingSoon: data.comingSoon ?? false,
+        locked: data.locked ?? false,
+        passwordHash: data.passwordHash,
         ...splitPages(content),
       } as Omit<FileDoc, "route" | "prefix">;
       return { ...doc, route: routeFor(doc) };
