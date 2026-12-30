@@ -370,9 +370,17 @@ export default function CaseStudyScroll({
         const minCols = flowMinCols(data.entry, data.steps, data.branches);
         const W = Math.max(targetCols, minCols);
         pre.textContent = buildFlow(data.entry, data.steps, data.branches, W);
-        // when the chart needs more columns than the screen has, shrink it to fit
-        const size = W > targetCols ? (basePx * colW) / (W * charW) : basePx;
+        // size the font so exactly W columns span the column width: the diagram fills it
+        // with no right-edge gap. On desktop W≈colW/charW so this is a sub-pixel nudge off
+        // the base size.
+        const size = (basePx * colW) / (W * charW);
         pre.style.fontSize = size > 1 ? `${size}px` : "";
+        // glyph advances round to whole pixels, so the line can still end a hair wide;
+        // trim the size to the measured fit so the last label is never clipped
+        if (pre.scrollWidth > wrap.clientWidth) {
+          const fs = (parseFloat(getComputedStyle(pre).fontSize) * (wrap.clientWidth - 1)) / pre.scrollWidth;
+          if (fs > 1) pre.style.fontSize = `${fs}px`;
+        }
       }
     };
     fit();

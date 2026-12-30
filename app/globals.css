@@ -1148,7 +1148,7 @@ html:has(.cs2) .theme-toggle { display: none; }
   display: flex; flex-direction: column; height: 600px;
   overflow: hidden; padding: 10px;
   border: var(--img-stroke) solid currentColor; border-radius: 41px;
-  background: var(--paper-white);
+  background: transparent; /* the bezel shows the page through, matching the theme background */
 }
 .cs2-annot.tall .cs2-annot-screen {
   flex: 1 1 auto; min-height: 0;
