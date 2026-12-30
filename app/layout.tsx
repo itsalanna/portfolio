@@ -24,9 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* General Sans (Fontshare): the one typeface for everything */}
         <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
         <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" />
-        {/* Martian Mono (Google Fonts): body copy */}
+        {/* JetBrains Mono (Google Fonts): body copy, incl. box-drawing glyphs for flow charts */}
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;700&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" />
         {/* Adobe Fonts project: Nimbus Sans Condensed, for tab names and headings */}
         <link rel="stylesheet" href="https://use.typekit.net/cog5uox.css" />
       </head>

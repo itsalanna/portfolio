@@ -2,6 +2,9 @@
    pixels and lines blur unevenly; there 4/3px is exactly 4 device pixels, so all lines match */
 :root { --stroke: 1.5px; }
 @media (min-resolution: 2.5dppx) { :root { --stroke: calc(4px / 3); } }
+/* phone frames, device outlines, and image/screenshot/window borders use a 1px hairline
+   (an exact number of device pixels at every scale, so it stays crisp) */
+:root { --img-stroke: 1px; }
 /* SVG lines (the box, folders, the X) follow the same width */
 svg [stroke-width="1.5"] { stroke-width: var(--stroke); }
 
@@ -473,7 +476,7 @@ button { font: inherit; color: inherit; }
   width: min(100%, calc((100cqh - var(--fig-room)) * var(--sum) + (var(--n) - 1) * 20px));
 }
 .fig { flex: none; min-width: 0; margin: 0; width: calc((100% - (var(--n) - 1) * 20px) * var(--ar) / var(--sum)); }
-.fig-media { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); box-shadow: 0 0 0 var(--stroke) var(--ink); background: #fff; }
+.fig-media { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); box-shadow: 0 0 0 var(--img-stroke) var(--ink); background: #fff; }
 .fig .caption { font-size: 12px; margin-top: 0.7em; }
 
 /* ───────────── dark mode: foreground and background swap ───────────── */
@@ -508,10 +511,10 @@ html.pink {
 }
 .sheet-body h3 { font-family: var(--head); font-weight: 700; }
 
-/* body copy: Martian Mono Regular, one size everywhere. Headings,
+/* body copy: JetBrains Mono, one size everywhere. Headings,
    contact rows and reference names match it; only captions and buttons are smaller */
 .sheet-body, .sheet-body p, .sheet-body li, .contacts, .cite {
-  font-family: "Martian Mono", ui-monospace, Menlo, monospace; font-weight: 400;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-weight: 400;
 }
 .sheet-body { font-size: 12px !important; line-height: 1.85; }
 .contacts, .cite { font-size: 1em; }
@@ -568,10 +571,10 @@ html.pink {
 .tab-close:focus-visible { outline: var(--stroke) solid var(--ink); outline-offset: -6px; }
 
 /* pagination, prev / next and start over are set in the body font */
-.controls, .controls .tbtn, .pager, .pager * { font-family: "Martian Mono", ui-monospace, Menlo, monospace; }
+.controls, .controls .tbtn, .pager, .pager * { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; }
 
 /* Light / Dark in the body font */
-.theme-toggle, .theme-toggle button, .hint { font-family: "Martian Mono", ui-monospace, Menlo, monospace; }
+.theme-toggle, .theme-toggle button, .hint { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; }
 
 /* headings on a page are set exactly like the folder's tab name: Nimbus Sans Condensed Bold
    at the tab's size (--tab-fs, measured from the box) */
@@ -584,9 +587,9 @@ html.pink {
 .sheet-body > :is(.p, :has(> ul)) + :has(> h3) { padding-top: 0; }
 
 /* images and animations sit straight on the page with transparent backgrounds; only
-   full-bleed screenshots (no transparency of their own) get the var(--stroke) outline */
+   full-bleed screenshots (no transparency of their own) get the var(--img-stroke) outline */
 .fig-media { background: none; box-shadow: none; }
-.fig-media.framed { box-shadow: 0 0 0 var(--stroke) var(--ink); }
+.fig-media.framed { box-shadow: 0 0 0 var(--img-stroke) var(--ink); }
 
 /* phones: Light / Dark shows only while every folder is in the box */
 .theme-toggle { transition: opacity 200ms linear, visibility 0s; }
@@ -707,7 +710,7 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 /* a phone the visitor scrolls: the status bar and buttons stay put, the tabs stick beneath them */
 .phone {
   box-sizing: border-box; padding: 3.4%; border-radius: 13.5% / 6.6%;
-  background: var(--bg); box-shadow: inset 0 0 0 var(--stroke) var(--ink);
+  background: var(--bg); box-shadow: inset 0 0 0 var(--img-stroke) var(--ink);
 }
 .phone-screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 11.5% / 5.5%; container-type: size; background: #171c1e; }
 .phone-view { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; outline: none; }
@@ -815,11 +818,11 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
   .figs.fill .fig.portrait { height: 100%; width: auto; max-width: 100%; aspect-ratio: var(--ar); }
 }
 
-/* page titles inside folders: Martian Mono, all caps, at the body copy's weight, size and
+/* page titles inside folders: JetBrains Mono, all caps, at the body copy's weight, size and
    line spacing (no underline / divider beneath) */
 .sheet-body h3 {
   display: inline-block;
-  font-family: "Martian Mono", ui-monospace, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
   font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 1.85; text-transform: uppercase;
   margin: 0 0 14.3px;
 }
@@ -857,7 +860,7 @@ a, a *, button, button *, [role="button"], .card, .card * { cursor: var(--cur) !
 html:has(.cs2) { height: auto; }
 html:has(.cs2) body { overflow: auto; height: auto; }
 
-/* v2 case study: a plain-typewriter document — one font (Martian Mono),
+/* v2 case study: a plain-typewriter document — one font (JetBrains Mono),
    one size, pure black on light / pure white on dark, no eyebrow labels,
    only symbols a typewriter has. A sticky left rail lists the sections;
    the reading column keeps one even spacing rhythm (--cs2-gap) between
@@ -869,7 +872,7 @@ html:has(.cs2) body { overflow: auto; height: auto; }
   min-height: 100%;
   background: var(--bg); color: #000;
   padding: 40px 28px 96px;
-  font-family: "Martian Mono", ui-monospace, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
   font-size: 17px; font-weight: 400; line-height: 1.85;
 
   display: grid;
@@ -1056,10 +1059,11 @@ html:has(.cs2) .theme-toggle { display: none; }
 .cs2-fig > img {
   display: block; max-width: 100%; height: auto; max-height: 80vh; width: auto;
   margin-inline: auto;
-  /* every standalone image is outlined with the same hairline stroke */
-  box-shadow: 0 0 0 var(--stroke) currentColor;
+  /* every standalone image is outlined with the same hairline stroke — a real border
+     (not a box-shadow) so it renders at exactly the weight of the window and phone frames */
+  border: var(--img-stroke) solid currentColor;
 }
-.cs2-fig > img.framed { box-shadow: 0 0 0 var(--stroke) currentColor; }
+.cs2-fig > img.framed { border: var(--img-stroke) solid currentColor; }
 .cs2-fig > img.bare { border-radius: 12px; }
 .cs2-img-block { width: 100%; aspect-ratio: 16 / 9; }
 /* device mocks sized by orientation so every phone matches, whichever component
@@ -1097,7 +1101,7 @@ html:has(.cs2) .theme-toggle { display: none; }
 /* very tall screens (full store pages) sit in a fixed-height, scrollable phone window */
 .cs2-fig.tall .cs2-frame-screen {
   height: 520px; overflow-y: auto; overscroll-behavior: contain;
-  border-radius: 20px; box-shadow: 0 0 0 var(--stroke) currentColor;
+  border-radius: 20px; box-shadow: 0 0 0 var(--img-stroke) currentColor;
 }
 .cs2-fig.tall .cs2-frame-screen > img { cursor: pointer; }
 
@@ -1124,36 +1128,42 @@ html:has(.cs2) .theme-toggle { display: none; }
 .cs2-annot-media {
   flex: 0 0 auto; width: 288px; max-width: 48%;
   border-radius: 22px; overflow: hidden;
-  box-shadow: 0 0 0 var(--stroke) currentColor;
+  border: var(--img-stroke) solid currentColor;
 }
 .cs2-annot-img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+/* a graphic that already has its own border: no added frame stroke or clip, so its
+   rounded corners don't double up */
+.cs2-annot.bare .cs2-annot-media {
+  border-radius: 0; overflow: visible; box-shadow: none; border: none; background: none;
+}
 /* tall full screens read as a simple phone: an outer body outline and an inner screen outline,
    two concentric rounded rectangles. the status bar (a static header image) stays pinned at the
    top of the screen while the rest of the shot scrolls beneath it */
-/* two concentric rounded rectangles: a uniform 10px bezel all around, and an inner radius
-   10px tighter than the outer so the corners stay parallel */
-.cs2-annot.tall .cs2-annot-media {
+/* two concentric rounded rectangles, each a real 1px border so the stroke stays an even
+   weight into the corners: the phone body (outer) holds a 10px paper-white bezel, the screen
+   (inner) sits inside it. the outer radius is the inner radius + border + bezel, so the two
+   corner curves run exactly parallel */
+.cs2-annot.tall .cs2-annot-media,
+.cs2-annot.device .cs2-annot-media {
   display: flex; flex-direction: column; height: 600px;
-  overflow: visible; padding: 10px; border-radius: 42px;
+  overflow: hidden; padding: 10px;
+  border: var(--img-stroke) solid currentColor; border-radius: 41px;
   background: var(--paper-white);
 }
 .cs2-annot.tall .cs2-annot-screen {
   flex: 1 1 auto; min-height: 0;
   display: flex; flex-direction: column;
-  border-radius: 32px; overflow: hidden; background: #fff;
-  box-shadow: 0 0 0 var(--stroke) currentColor;
+  border: var(--img-stroke) solid currentColor;
+  border-radius: 30px; overflow: hidden; background: #fff;
 }
-/* a shorter screen in the same device outline, shown whole (no fixed height, no pinned bar) */
-.cs2-annot.device .cs2-annot-media {
-  overflow: visible; padding: 10px; border-radius: 42px;
-  background: var(--paper-white);
-}
+/* a whole screen in the same device outline, sized identically to the tall frame so every
+   phone on the page shares one width and height; the shot fills the screen (top-aligned) */
 .cs2-annot.device .cs2-annot-screen {
-  aspect-ratio: var(--ar);
-  border-radius: 32px; overflow: hidden; background: #fff;
-  box-shadow: 0 0 0 var(--stroke) currentColor;
+  flex: 1 1 auto; min-height: 0;
+  border: var(--img-stroke) solid currentColor;
+  border-radius: 30px; overflow: hidden; background: #fff;
 }
-.cs2-annot.device .cs2-annot-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cs2-annot.device .cs2-annot-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .cs2-annot-pin { flex: 0 0 auto; position: relative; z-index: 2; background: #fff; }
 .cs2-annot-pin-img { display: block; width: 100%; height: auto; }
 .cs2-annot-scroll {
@@ -1170,7 +1180,7 @@ html:has(.cs2) .theme-toggle { display: none; }
 .cs2-scrollwin {
   position: relative;
   width: 100%; aspect-ratio: 16 / 10;
-  border: var(--stroke) solid var(--box-line); border-radius: 12px;
+  border: var(--img-stroke) solid var(--box-line); border-radius: 12px;
   overflow: hidden; background: var(--paper-white);
 }
 /* the screen's top bar, pinned over the scrolling shot (which carries the same bar beneath it) */
@@ -1204,19 +1214,16 @@ html:has(.cs2) .theme-toggle { display: none; }
 .cs2-ba-switch button { background: none; border: 0; cursor: pointer; padding: 2px; color: inherit; font: inherit; }
 .cs2-ba-switch button.on { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: var(--stroke); }
 
-/* each reference leads with "NAME: Role" as a plain heading (no typed-hyphen rule) */
-.cs2-refhead {
-  font-family: inherit; font-weight: 400; text-transform: uppercase;
-  letter-spacing: 0; font-size: 17px; line-height: 1.85; margin: 0;
+/* each reference is headed by a title banner (=== / NAME: ROLE / ===), the same style as
+   the project titles. the name+role can run long, so it wraps instead of clipping and uses
+   a tighter letter-spacing than the single-word project titles. */
+.cs2-refbanner .cs2-banner-title {
+  letter-spacing: 0.1em; white-space: normal; overflow: visible;
 }
-/* references: one even gap everywhere, so name → quote → dashed rule → next name
-   all sit the same distance apart. the gap above a quote and the rule's padding
-   below it both equal --cs2-gap, matching the name-to-quote gap inside a section. */
-.cs2-sec:has(.cs2-refhead) { margin-top: var(--cs2-gap); }
-.cs2-sec:has(.cs2-refhead) + .cs2-sec:has(.cs2-refhead) {
-  border-top: var(--stroke) dashed currentColor;
-  padding-top: var(--cs2-gap);
-}
+/* the banner itself separates one reference from the next, so there is no dashed rule.
+   the gap above each banner matches the gap below it (banner → quote), so every block
+   sits on one even rhythm. */
+.cs2-sec:has(.cs2-refbanner) + .cs2-sec:has(.cs2-refbanner) { margin-top: var(--cs2-gap); }
 
 /* "+ More pages": a plain button that reveals a list of the other folders to jump to */
 .cs2-more { position: relative; width: fit-content; }
@@ -1238,12 +1245,24 @@ html:has(.cs2) .theme-toggle { display: none; }
   text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: var(--stroke);
 }
 
+/* typewritten ASCII flow diagram: a subheading title over the diagram, no box.
+   JetBrains Mono (the body font) includes the box-drawing glyphs, so it stays aligned. */
+.cs2-flow-block > * + * { margin-top: var(--cs2-gap); }
+.cs2-flow-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.cs2-flow-wrap::-webkit-scrollbar { display: none; }
+.cs2-flow {
+  display: inline-block; min-width: 100%; box-sizing: border-box; margin: 0; padding: 0;
+  font-family: inherit;
+  font-size: 17px; line-height: 1.5; white-space: pre; color: inherit; background: transparent;
+}
+
 /* contact lines (about / resume): plain "Email: …" rows with underlined links */
 .cs2-contacts { font-family: inherit; font-size: 17px; line-height: 1.85; }
 .cs2-contacts a {
-  color: inherit; text-decoration: underline;
+  color: inherit; text-decoration: none;
   text-underline-offset: 3px; text-decoration-thickness: var(--stroke);
 }
+.cs2-contacts a:hover { text-decoration: underline; }
 
 @media (max-width: 859px) {
   .cs2 {

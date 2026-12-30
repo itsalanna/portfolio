@@ -23,7 +23,9 @@ export type Block =
   | { kind: "figures"; fill?: boolean; /** image spans the full text width, not the half-page cap */ wide?: boolean; /** a right-aligned vertical stack of pre-framed phone mockups */ frames?: boolean; /** two images shown one at a time, with a Before / After switch */ toggle?: boolean; items: { caption: string; src: string; ar: number; opaque: boolean; hideCaption?: boolean; scroll?: boolean; /** no border, rounded corners */ bare?: boolean; /** sits in a fixed desktop-height window the visitor scrolls */ window?: boolean }[] }
   /** one phone screen with callouts pointing at features; `at` is the % down the image each note targets.
    *  `mock` forces the device-outline frame for a screen that isn't tall enough to be one by default */
-  | { kind: "callouts"; src: string; caption: string; ar: number; mock?: boolean; notes: { at: number; text: string }[] }
+  | { kind: "callouts"; src: string; caption: string; ar: number; mock?: boolean; bare?: boolean; notes: { at: number; text: string }[] }
+  /** a flow diagram, drawn to fit its column: entry sources, step boxes, branch outcomes */
+  | { kind: "flow"; title: string; entry: string[]; steps: string[]; branches: string[] }
   | { kind: "copy-email" }
   | { kind: "contacts" }
   | { kind: "cite"; name: string; role: string };

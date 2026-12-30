@@ -51,6 +51,65 @@ const slugify = (s: string) =>
 const upLabel = (s: string) =>
   s.replace(/^(\s*)([^:.\n]{1,28}):(\s|$)/, (_m, sp, label, after) => `${sp}${(label as string).toUpperCase()}:${after}`);
 
+/** the fewest columns a flow diagram needs before its entry, boxes or labels would collide */
+function flowMinCols(entry: string[], steps: string[], branches: string[]): number {
+  const entryLen = entry.join("  *  ").length;
+  const boxMax = steps.reduce((m, s) => Math.max(m, s.length + 4), 0);
+  const total = branches.reduce((a, b) => a + b.length, 0);
+  const labelsMin = total + Math.max(0, branches.length - 1) * 3; // 3-space minimum gap
+  return Math.max(entryLen, boxMax, labelsMin, 1);
+}
+
+/** Draw a flow diagram as monospace text W columns wide: a separated entry line, centered
+ *  step boxes on a shared spine, then branch outcomes spread edge to edge under a full-width
+ *  rule. Redrawing at the column's width keeps the whole chart balanced at any size. */
+function buildFlow(entry: string[], steps: string[], branches: string[], W: number): string {
+  const mid = Math.floor(W / 2);
+  const pad = (n: number) => " ".repeat(Math.max(0, n));
+  const centered = (s: string) => pad(mid - Math.floor(s.length / 2)) + s;
+  const spine = pad(mid) + "\u2502"; // │
+  const lines: string[] = [];
+
+  lines.push(centered(entry.join("  *  ")));
+  steps.forEach((text) => {
+    lines.push(spine);
+    lines.push(pad(mid) + "\u25bc"); // ▼
+    const dashes = "\u2500".repeat(text.length + 2);
+    const lead = pad(mid - Math.floor((text.length + 4) / 2));
+    lines.push(lead + "\u250c" + dashes + "\u2510"); // ┌─┐
+    lines.push(lead + "\u2502 " + text + " \u2502"); // │ text │
+    lines.push(lead + "\u2514" + dashes + "\u2518"); // └─┘
+  });
+  lines.push(spine);
+
+  const lens = branches.map((b) => b.length);
+  const total = lens.reduce((a, b) => a + b, 0);
+  const gap = branches.length > 1 ? (W - total) / (branches.length - 1) : 0;
+  const lefts: number[] = [];
+  for (let i = 0, acc = 0; i < branches.length; i++) {
+    lefts.push(Math.round(acc));
+    acc += lens[i] + gap;
+  }
+  const rule = new Array(W).fill("\u2500"); // ─
+  rule[mid] = "\u2534"; // ┴
+  lefts.forEach((l, i) => {
+    const c = l + Math.floor(lens[i] / 2);
+    if (c >= 0 && c < W) rule[c] = c === mid ? "\u253c" : "\u252c"; // ┼ / ┬
+  });
+  lines.push(rule.join(""));
+
+  const row = new Array(W).fill(" ");
+  branches.forEach((b, i) =>
+    [...b].forEach((ch, k) => {
+      const c = lefts[i] + k;
+      if (c >= 0 && c < W) row[c] = ch;
+    })
+  );
+  lines.push(row.join("").replace(/\s+$/, ""));
+
+  return lines.join("\n");
+}
+
 type Zoom = { src: string; caption: string; scroll: boolean; ar: number } | null;
 
 function Lightbox({ z, onClose }: { z: NonNullable<Zoom>; onClose: () => void }) {
@@ -237,6 +296,9 @@ export default function CaseStudyScroll({
   // a page split by part banners (About / Resume) lists only those landmarks in the
   // rail — the lead section plus each part — not every sub-heading beneath them
   const hasParts = useMemo(() => body.some((b) => b.kind === "part"), [body]);
+  // reference-style pages lead each section with the person's name as a title banner,
+  // and drop the single page-title banner at the top
+  const hasCites = useMemo(() => body.some((b) => b.kind === "cite"), [body]);
   const sections = useMemo(() => {
     const landmarks = groups.filter((g) => g.id && g.label);
     if (isPage && hasParts)
@@ -271,6 +333,53 @@ export default function CaseStudyScroll({
     };
   }, [sections]);
   const currentId = activeId || sections[0]?.id;
+
+  // Redraw each flow diagram to its column's width so it stays balanced: at the site's font
+  // size where it fits, scaled down only on narrow screens so the whole chart fits the column.
+  useEffect(() => {
+    const pres = Array.from(
+      document.querySelectorAll<HTMLPreElement>(".cs2-flow[data-flow]")
+    );
+    if (!pres.length) return;
+    const fit = () => {
+      for (const pre of pres) {
+        const wrap = pre.parentElement;
+        if (!wrap) continue;
+        let data: { entry: string[]; steps: string[]; branches: string[] };
+        try {
+          data = JSON.parse(pre.dataset.flow ?? "");
+        } catch {
+          continue;
+        }
+        const colW = wrap.clientWidth;
+        if (!colW) continue; // not laid out yet (e.g. mid-resize); leave it be
+        pre.style.fontSize = ""; // measure at the base font size
+        const cs = getComputedStyle(pre);
+        const basePx = parseFloat(cs.fontSize) || 17;
+        const meas = document.createElement("span");
+        meas.style.cssText = "position:absolute;visibility:hidden;white-space:pre;";
+        meas.style.fontFamily = cs.fontFamily; // the shorthand `font` is unreliable here
+        meas.style.fontSize = cs.fontSize;
+        meas.style.letterSpacing = cs.letterSpacing;
+        meas.textContent = "0".repeat(50);
+        document.body.appendChild(meas);
+        const charW = meas.getBoundingClientRect().width / 50;
+        meas.remove();
+        if (!charW) continue; // font not measurable yet; keep current drawing
+        const targetCols = Math.max(1, Math.round(colW / charW));
+        const minCols = flowMinCols(data.entry, data.steps, data.branches);
+        const W = Math.max(targetCols, minCols);
+        pre.textContent = buildFlow(data.entry, data.steps, data.branches, W);
+        // when the chart needs more columns than the screen has, shrink it to fit
+        const size = W > targetCols ? (basePx * colW) / (W * charW) : basePx;
+        pre.style.fontSize = size > 1 ? `${size}px` : "";
+      }
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    pres.forEach((p) => p.parentElement && ro.observe(p.parentElement));
+    return () => ro.disconnect();
+  }, [body]);
 
   const renderBlock = (b: Block, key: number) => {
     switch (b.kind) {
@@ -434,10 +543,13 @@ export default function CaseStudyScroll({
         // status bar + top nav (a "-top" header image) pinned. `mock` gives that same device
         // outline to a shorter screen, shown whole with no pinned bar. short self-contained
         // cards (detail grids) render as a single bare image.
-        const tall = b.ar < 0.5;
-        const mock = Boolean(b.mock) && !tall;
-        const variant = tall ? "tall" : mock ? "device" : "card";
-        const headerSrc = b.src.replace(/\.png$/, "-top.png");
+        // `bare` is for graphics that already carry their own border (detail cards): show the
+        // image as-is, with no added frame stroke, so the corners don't read as a double line
+        const bare = Boolean(b.bare);
+        const tall = b.ar < 0.5 && !bare;
+        const mock = Boolean(b.mock) && !tall && !bare;
+        const variant = bare ? "bare" : tall ? "tall" : mock ? "device" : "card";
+        const headerSrc = b.src.replace(/\.(?:png|jpe?g|webp)$/, "-top.png");
         const zoom = () => onZoom({ src: b.src, caption: b.caption, scroll: false, ar: b.ar });
         const img = (
           // eslint-disable-next-line @next/next/no-img-element
@@ -492,6 +604,23 @@ export default function CaseStudyScroll({
               </div>
             </div>
           </figure>
+        );
+      }
+      case "flow": {
+        // a flow diagram drawn to the column width; the client effect redraws it to fit
+        const cols = Math.max(57, flowMinCols(b.entry, b.steps, b.branches));
+        return (
+          <div key={key} className="cs2-flow-block">
+            {b.title && <h3 className="cs2-sub">{b.title}</h3>}
+            <div className="cs2-flow-wrap">
+              <pre
+                className="cs2-flow"
+                data-flow={JSON.stringify({ entry: b.entry, steps: b.steps, branches: b.branches })}
+              >
+                {buildFlow(b.entry, b.steps, b.branches, cols)}
+              </pre>
+            </div>
+          </div>
         );
       }
       case "cite":
@@ -575,7 +704,7 @@ export default function CaseStudyScroll({
       </aside>
 
       <div className="cs2-col">
-        {isPage && (
+        {isPage && !hasCites && (
           <header className="cs2-banner">
             <div className="cs2-rule" aria-hidden="true" />
             <h1 className="cs2-banner-title">{doc.title}</h1>
@@ -588,9 +717,13 @@ export default function CaseStudyScroll({
           return (
           <section key={g.id || `g${gi}`} id={g.id || undefined} className="cs2-sec">
             {citeBlock && (
-              <h3 className="cs2-refhead">
-                {citeBlock.name}: {citeBlock.role}
-              </h3>
+              <header className="cs2-banner cs2-refbanner">
+                <div className="cs2-rule" aria-hidden="true" />
+                <h2 className="cs2-banner-title">
+                  {citeBlock.name}: {citeBlock.role}
+                </h2>
+                <div className="cs2-rule" aria-hidden="true" />
+              </header>
             )}
             {!isPage && g.id === introId && (
               <>

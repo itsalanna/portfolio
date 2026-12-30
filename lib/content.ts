@@ -34,6 +34,26 @@ function parseBlocks(src: string): Block[] {
       if (b === "{{contacts}}") return { kind: "contacts" };
       const cite = b.match(/^\{\{cite:\s*(.+?)\s*\|\s*(.+?)\s*\}\}$/);
       if (cite) return { kind: "cite", name: cite[1], role: cite[2] };
+      // "{{flow}}": a title line, then the diagram described as data — "entry:" sources
+      // (pipe-separated), one "step:" per box, and "branch:" outcomes (pipe-separated).
+      // the title renders as a subheading; the diagram is drawn to fit its column width.
+      if (b.startsWith("{{flow}}")) {
+        const rest = b.replace(/^\{\{flow\}\}\n?/, "").split("\n");
+        const title = (rest.shift() || "").trim();
+        const entry: string[] = [];
+        const steps: string[] = [];
+        const branches: string[] = [];
+        const split = (s: string) =>
+          s.split("|").map((p) => p.trim()).filter(Boolean);
+        for (const line of rest) {
+          const m = line.trim().match(/^(entry|step|branch):\s*(.*)$/);
+          if (!m) continue;
+          if (m[1] === "entry") entry.push(...split(m[2]));
+          else if (m[1] === "step") steps.push(m[2].trim());
+          else branches.push(...split(m[2]));
+        }
+        return { kind: "flow", title, entry, steps, branches };
+      }
       // a block of real images (src from /public, ending #WxH) becomes one row of figures
       // "{{fill}}" on the line before the images: they grow to fill the page, centred.
       // "{{fill before-after}}": two images, one at a time, with a Before / After switch.
@@ -53,8 +73,10 @@ function parseBlocks(src: string): Block[] {
             .filter((m): m is RegExpMatchArray => Boolean(m))
             .map((m) => ({ at: +m[1], text: m[2].trim() }));
           const cap = im[1].startsWith("_") ? im[1].slice(1) : im[1];
-          const mock = (im[5] || "").trim().split(/\s+/).includes("mock");
-          return { kind: "callouts", src: im[2], caption: cap, ar: +im[3] / +im[4], mock, notes };
+          const flags = (im[5] || "").trim().split(/\s+/);
+          const mock = flags.includes("mock");
+          const bare = flags.includes("bare");
+          return { kind: "callouts", src: im[2], caption: cap, ar: +im[3] / +im[4], mock, bare, notes };
         }
       }
       // "{{frames}}": a vertical stack of pre-framed phone mockups, right-aligned
